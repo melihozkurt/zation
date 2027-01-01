@@ -13,4 +13,5 @@ $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 $r = New-Object System.Drawing.Bitmap $b.Width, $b.Height
 [System.Drawing.Graphics]::FromImage($r).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
 $r.Save("$PWD/deneme/$ad.png")
-if (-not $p.HasExited) { Stop-Process $p -Force }
+if ($p.HasExited) { throw "$ad açılmadı" }
+Stop-Process $p -Force

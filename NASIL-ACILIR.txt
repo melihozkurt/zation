@@ -1,7 +1,7 @@
 ZATION - NASIL AÇILIR
 
 Hangisi sana lazım?
-- Windows'ta denemek için: Zation-Windows.zip
+- Windows'ta denemek için: Zation-Windows-Kur.exe (kurulum) ya da Zation-Windows.zip (kurulumsuz)
 - Mac'te denemek için: Zation-Mac.zip (Apple çipli Mac: M1 ve sonrası)
 - Linux'ta denemek için: Zation-Linux.AppImage ya da Zation-Linux.deb (64 bit Intel/AMD)
 - Android telefonda denemek için: Zation-Android.apk
@@ -10,6 +10,9 @@ Hangisi sana lazım?
 Bu bir deneme sürümü, mağazadan gelmiyor. Bu yüzden iki sistem de ilk açılışta uyarır.
 
 WINDOWS
+Kurulumla: Zation-Windows-Kur.exe'ye çift tıkla; Başlat menüsüne Zation gelir. Uyarı çıkarsa: Ek bilgi > Yine de çalıştır.
+Hiçbir şey olmuyorsa: dosyaya sağ tıkla > Özellikler > en altta "Engellemeyi kaldır" kutusunu işaretle > Tamam, sonra yeniden aç.
+Kurulumsuz (zip):
 1. Zip'e sağ tıkla, "Tümünü ayıkla" de. Zip'in içinden açma.
 2. Zation.exe'ye çift tıkla. Yanındaki WebView2Loader.dll aynı klasörde kalsın.
 3. "Windows kişisel bilgisayarınızı korudu" çıkarsa: Ek bilgi > Yine de çalıştır.

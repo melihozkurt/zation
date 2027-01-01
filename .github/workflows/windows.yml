@@ -34,6 +34,9 @@ jobs:
       - name: Derle
         shell: bash
         working-directory: web
+        env:
+          # Visual C++ paketi kurulu olmayan bilgisayarda da açılsın
+          RUSTFLAGS: -C target-feature=+crt-static
         run: |
           npm config set script-shell "C:\\Program Files\\Git\\bin\\bash.exe"
           rustup update stable && rustup default stable && rustup target add wasm32-unknown-unknown
@@ -42,6 +45,15 @@ jobs:
       - name: Derleneni aç
         shell: pwsh
         run: ./.github/dene.ps1 (Resolve-Path web/src-tauri/target/release/zation.exe) yeni
+      - name: Kur ve kurulanı aç
+        shell: pwsh
+        run: |
+          $kur = (Resolve-Path web/src-tauri/target/release/bundle/nsis/*-setup.exe).Path
+          $k = Start-Process $kur -ArgumentList '/S' -PassThru -Wait
+          "kurulum kodu: $($k.ExitCode)"
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Zation" -Filter zation.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'kurulan uygulama bulunamadı' }
+          ./.github/dene.ps1 $exe.FullName kurulan
       - uses: actions/upload-artifact@v4
         if: always()
         with:
