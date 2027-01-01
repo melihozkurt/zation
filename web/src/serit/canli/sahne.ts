@@ -149,7 +149,7 @@ const DOKUMALAR: Dokumalik[] = [
   { zemin: '#0c1518', cozgu: '#2d4a50', atki: ['#127c7a', '#4fc0a8', '#eadfc2', '#e0803a'] },
   { zemin: '#14101f', cozgu: '#3d3560', atki: ['#4b55c4', '#9a8cf0', '#f1e3d3', '#d6487a'] },
 ]
-const KILIMLER: Dokumalik[] = [{ zemin: '#1c0907', cozgu: '#5e1f16', atki: ['#b3261e', '#e8742a', '#f2e2c0', '#23344f'] }]
+const KILIMLER: Dokumalik[] = [{ zemin: '#1c0907', cozgu: '#5e1f16', atki: ['#b3261e', '#2456a8', '#f2e2c0', '#e8742a'] }]
 const dokuma =
   (takimlar: Dokumalik[]): Kur =>
   (w, h, tur) => {
@@ -379,8 +379,8 @@ export const SAHNELER: Record<CanliArka, { kur: Kur; duran?: boolean; /** Yavaş
   akinti: { kur: akinti, hiz: 700 },
   telkari: { kur: telkari, hiz: 10 },
   kizil: { kur: kizil },
-  kazak: { kur: orgu(KAZAKLAR, 3), duran: true, hiz: 1.5 },
-  kilim: { kur: dokuma(KILIMLER), duran: true, hiz: 2.5 },
+  kazak: { kur: orgu(KAZAKLAR, 3), hiz: 1.5 },
+  kilim: { kur: dokuma(KILIMLER), hiz: 2.5 },
   halka: { kur: halka, duran: true },
 }
 export const canliMi = (v: string): v is CanliArka => Object.hasOwn(SAHNELER, v)

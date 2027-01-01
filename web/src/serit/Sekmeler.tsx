@@ -184,6 +184,11 @@ function Ekli({ id, kom, s, children }: Pick<Ortak, 'kom' | 's'> & { id: string;
   return children
 }
 const EKLI = ['firmalar', 'projeler', ISLERIM]
+/** Ana menüde pencerelerin altında projelerin kendileri: başlıksız, en son açılan başta */
+export function ProjeSatirlari({ kom, s, kapat }: Pick<Ortak, 'kom' | 's' | 'kapat'>) {
+  const l = gosterilen('projeler', 'Projeler', { kom, s }, useKabuk())
+  return l.length ? <OgeListe id="projeler" l={l} kapat={kapat} /> : null
+}
 /** Bir listenin ya da projenin içi. */
 export function BolumIci({ id, ...o }: Ortak & { id: string }) {
   const hepsi = useBolumler()
@@ -312,7 +317,8 @@ export function Oneriler({ s, kom, simdi, kapat, sayfasi, logo, bitisik }: { /**
   const gruplar = islevGruplari(kom, false)
   const kisim = (l: string[]) => l.filter((id) => !islevMi(id) || gruplar.has(id)).map((id) => ({ id: 'b:' + id, hedef: id }))
   const sabitler = sabit.flatMap((k) => (anahtarMi(k) ? [{ id: 'oneri/' + k, hedef: kisaHedef(k, s.firm) }] : k.startsWith('is:') ? [{ id: k.slice(3), hedef: kom.find((x) => x.id === k.slice(3))?.hedef ?? k }] : kisim([k])))
-  const olmaz = new Set([...vis(s.st).map(paneHedef), ...genelSimdi().map((k) => kisaHedef(k, s.firm))])
+  // projeler pencerelerin altında tek tek durur: üstlerinde bir de "Projeler" satırı olmasın
+  const olmaz = new Set(['projeler', ...vis(s.st).map(paneHedef), ...genelSimdi().map((k) => kisaHedef(k, s.firm))])
   const tur = (on: string) => kom.flatMap((k) => (k.hedef && k.id.startsWith(on) ? [{ id: k.id, hedef: k.hedef }] : []))
   const listeler = [tur('kapali/'), siteBasina(tur(GECMIS_ON)), tur(SOHBET_ON), kisim(son.filter(onerilir))]
   const l = onerilen(sabitler, listeler, olmaz, yerKac(kb, ONERI_YER)).flatMap((id) => ((k) => (k ? { ...k, i: k.id.startsWith(GECMIS_ON) ? 'globe' : k.i } : []))(kom.find((k) => k.id === id)))

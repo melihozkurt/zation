@@ -36,6 +36,7 @@ export const useHiz = (y: Yon): Hiz =>
 /** boşlukta fare arka plana ne yapar */
 export type Etki = 'sokor' | 'hizlan' | 'kapali'
 export const ETKILER: [Etki, string][] = [['sokor', 'Sök ve ör'], ['hizlan', 'Hızlandır'], ['kapali', 'Kapalı']]
+export const IZ_ETKILERI: [Etki, string][] = [['sokor', 'Işık izi'], ['kapali', 'Kapalı']]
 const ETKI_KEY = 'zation-arka-fare'
 export function etkiOku(): Etki {
   const v = localStorage.getItem(ETKI_KEY)

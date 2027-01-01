@@ -7,7 +7,7 @@ import App from './App.tsx'
 import { loadCore } from './core/wasm'
 
 // Tauri penceresinde: başlık çubuğu yok, sol üstte Mac'in pencere düğmeleri var; çubuk onlara yer açar
-if ('__TAURI_INTERNALS__' in window) document.documentElement.classList.add('masaustu')
+if ('__TAURI_INTERNALS__' in window && !/Android|iPhone|iPad/.test(navigator.userAgent)) document.documentElement.classList.add('masaustu')
 const root = createRoot(document.getElementById('root')!)
 
 loadCore()

@@ -74,12 +74,12 @@ export const TURLER: Record<Tur, Partial<Kalip> & { ad: string }> = {
 }
 /** türünün kalıbından ayrılanlar. Menüde sabit duran parçaların arasında hazırda çizgi yoktur, yalnız boşluk */
 export const AYRI: Record<string, Partial<Kalip>> = {
-  [ALANLAR_YER]: { gor: 'liste', komut: [['alanyer', 'alan-isaret'], ['alan-tema', 'gizli-sifre'], ['baslangic-ac']], icindeki: 'alanlar', yeni: 'Yeni alan', parca: true, ilk: { cizgi: false, yeni: 'yok', hiza: 'orta' } },
+  [ALANLAR_YER]: { gor: 'liste', komut: [['alanyer', 'alan-isaret'], ['alan-tema', 'gizli-sifre'], ['baslangic-ac']], icindeki: 'alanlar', yeni: 'Yeni alan', parca: true, ilk: { cizgi: false, yeni: 'yok', hiza: 'orta', gor: 's' } },
   sekme: { gor: 'liste', komut: [['toplu-sec', 'klasor', 'geriac', 'sagdaki', 'digerleri'], ['yeniyer', 'en-kucuk', 'topla-sure'], ['yeni-term', 'onizle', 'onizle-yan'], ['serit-p']], icindeki: 'pencere', yeni: 'Yeni pencere', parca: true, ilk: { cizgi: false, dugme: true, yeni: 'yok' } },
   [KISIMLAR_YER]: { gor: 'liste', komut: [['menu-boy', 'secince', 'asagi'], ['serit', 'menu-duzen']], icindeki: 'bolum', ilk: { dugme: true } },
   // alanlarla pencerelerin arasında hep durur: açıksa penceresine geçilir, nerede açılacağı sorulmaz
   [VAZGECILMEZ]: { gor: 'liste', duzen: true, parca: true, gizlenir: true, ilk: { cizgi: false, gor: 's' } },
-  [ONERI_YER]: { gor: 'liste', parca: true, gizlenir: true, sayili: true, ilk: { cizgi: false, dugme: true, kac: 5 } },
+  [ONERI_YER]: { gor: 'liste', parca: true, gizlenir: true, sayili: true, ilk: { cizgi: false, dugme: true, kac: 5, goster: false } },
   // firmanın içine girilir: ayarları, araçları, projeleri. Projeler bütün firmaların projeleridir, son açılan başta
   firmalar: { acar: false, duzen: false, grup: false, yeni: 'Yeni firma', ilk: { kac: 12, yeni: 'son' } },
   projeler: { acar: false, duzen: false, grup: false, yeni: 'Yeni proje', ilk: { kac: 12, yeni: 'son' } },

@@ -7,3 +7,9 @@ gonderilecek/
 AMAC.md
 PLAN.md
 .claude/
+# imza anahtarları depoya girmez (depo herkese açık)
+*.keystore
+*.jks
+key.properties
+keystore.properties
+local.properties

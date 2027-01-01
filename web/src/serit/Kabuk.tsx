@@ -680,21 +680,18 @@ export function Kabuk({ s, tema, temaYaz }: { s: State; tema: Tema; temaYaz: (x:
       ))}
     </div>
   )
-  const islevler = (
+  // boşlukta pencerenin işlevleri kalkar: yalnız arka planın düğmesi, kendi boyunda (bosluk.ts)
+  const islevler = bosluk ? (
+    <div className="kb-yigin cam kb-kisa">
+      <button className="kb-d kb-adli kb-arkakisa" onClick={() => panelAc('kg:arka')}>
+        <Ico n="image" s={18} />
+        <span>Arka plan</span>
+      </button>
+    </div>
+  ) : (
     <>
       {/* iki kısım: önde ne varsa onun işlevleri (pencere, açıksa menü), yanında kullanıcının koydukları. İkincisi yerinden oynamaz */}
-      {/* boşlukta işlevlerin yanında arka planın kısayolu da durur (bosluk.ts) */}
-      {acik && enUstte ? <div className="kb-yigin cam kb-kisa" ref={setYuva} /> : (orta.length > 0 || bosluk) && (
-        <div className="kb-yigin cam kb-kisa">
-          {orta}
-          {bosluk && (
-            <button className="kb-d kb-adli kb-arkakisa" onClick={() => panelAc('kg:arka')}>
-              <Ico n="image" s={18} />
-              <span>Arka plan</span>
-            </button>
-          )}
-        </div>
-      )}
+      {acik && enUstte ? <div className="kb-yigin cam kb-kisa" ref={setYuva} /> : orta.length > 0 && <div className="kb-yigin cam kb-kisa">{orta}</div>}
       {!sagAltta && yanBolum(true)}
       {ustte && dar && medya}
     </>

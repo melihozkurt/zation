@@ -39,6 +39,17 @@ function bagla(id: string, yuva: HTMLElement): Oturum {
   })
   const sigdir = new FitAddon()
   t.loadAddon(sigdir)
+  // yana kaydırma terminalde kalmaz: şerit ve en soldaki boşluk her alanda aynı hareketle çalışsın
+  el.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+      e.stopPropagation()
+      const kopya = new WheelEvent('wheel', e)
+      if (!el.parentElement?.dispatchEvent(kopya)) e.preventDefault()
+    },
+    { capture: true, passive: false },
+  )
   t.open(el)
   sigdir.fit()
   const yeni: Oturum = { t, sigdir, el, bitti: false }

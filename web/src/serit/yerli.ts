@@ -10,7 +10,8 @@ import { bagAc } from './baglanti.ts'
 import { indirBasla, indirBitti } from './izler.ts'
 import type { Action } from './model.ts'
 
-export const masaustu = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+/** telefonda yerel masaüstü komutları yok: orada web sürümü gibi davranılır */
+export const masaustu = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window && !/Android|iPhone|iPad/.test(navigator.userAgent)
 /** Windows uygulaması: pencere düğmeleri bizim çizdiklerimizdir */
 export const windows = masaustu && /Windows/.test(navigator.userAgent)
 if (windows) document.documentElement.classList.add('windows')

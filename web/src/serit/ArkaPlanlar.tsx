@@ -1,7 +1,7 @@
 // ARKA PLANLAR: kabuğun arka planı burada seçilir, yenisi burada yapılır. Hazır olanlar ve kullanıcınınkiler tek listede; kendininkilerin üç noktasında Düzenle ve Sil.
 import { useRef, useState } from 'react'
 import { SAHNELER, canliMi } from './canli/sahne.ts'
-import { ETKILER, HIZLAR, etkiYaz, hizYaz, useEtki, useHiz } from './canli/hiz.ts'
+import { ETKILER, IZ_ETKILERI, HIZLAR, etkiYaz, hizYaz, useEtki, useHiz } from './canli/hiz.ts'
 import { arkaYaz, useArka } from './durum.ts'
 import { Ico } from './Ico.tsx'
 import { fotodan, kendiId, kendiSimdi, kendiYaz, useKendiArka } from './kendiarka.ts'
@@ -27,6 +27,8 @@ export function ArkaPlanlar({ kom }: { kom: Komut[] }) {
   const secili = l.find((k) => k.secili)
   const arka = (secili && STILLER[+secili.id.slice(5)]?.arka) || genel
   const sahne = canliMi(arka) && SAHNELER[arka].hiz ? arka : null
+  // ilmeği olmayanlarda (durgun renkler, fotoğraf, Kızıl dalga) fare ışık izi bırakır
+  const ilmekli = canliMi(arka) && arka !== 'kizil'
   const ekle = (x: KendiArka) => {
     if (!kendiYaz([...kendiSimdi(), x])) return setNot('Yer kalmadı: önce eklediğin fotoğraflardan birini sil')
     setNot('')
@@ -75,11 +77,11 @@ export function ArkaPlanlar({ kom }: { kom: Komut[] }) {
           <div className="kb-cizgi" />
         </>
       )}
+      <Sec i="eye" n="Fare etkisi" v={etki} l={ilmekli ? ETKILER : IZ_ETKILERI} yaz={etkiYaz} />
       {sahne && (
         <>
           <Sec i="eye" n={sahne === 'orgu' || sahne === 'kazak' ? 'Örme hızı' : sahne === 'dokuma' || sahne === 'kilim' ? 'Dokuma hızı' : 'Hareket hızı'} v={yapHiz} l={HIZLAR} yaz={(v) => hizYaz('yap', v)} />
           {['orgu', 'kazak', 'dokuma', 'kilim'].includes(sahne) && <Sec i="undo-2" n="Sökme hızı" v={sokHiz} l={HIZLAR} yaz={(v) => hizYaz('sok', v)} />}
-          <Sec i="eye" n="Fare etkisi" v={etki} l={ETKILER} yaz={etkiYaz} />
           <div className="kb-cizgi" />
         </>
       )}

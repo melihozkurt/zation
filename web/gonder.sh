@@ -1,6 +1,7 @@
 #!/bin/sh
 # Başkasına göndermek için: Mac uygulaması, Windows exe'si ve kaynak kodu, her biri ayrı zip. Çıktı: ../gonderilecek/
 # Windows için bir kez: brew install mingw-w64 && rustup target add x86_64-pc-windows-gnu
+# Android için JAVA_HOME, ANDROID_HOME ve NDK_HOME tanımlı olmalı; tanımlı değilse APK atlanır
 set -e
 cd "$(dirname "$0")"
 K="$(cd .. && pwd)"; C="$K/gonderilecek"; G="$(mktemp -d)"
@@ -16,8 +17,13 @@ ditto -c -k --norsrc --noextattr --keepParent src-tauri/target/release/bundle/ma
 cp "$W/zation.exe" "$G/Zation-Windows/Zation.exe"
 cp "$W/WebView2Loader.dll" "$G/Zation-Windows/"
 # AMAC.md ve PLAN.md kişisel notlardır, gönderilmez
-rsync -a --exclude node_modules --exclude target --exclude dist --exclude .DS_Store --exclude .git --exclude .claude --exclude gonderilecek --exclude AMAC.md --exclude PLAN.md "$K/" "$G/Zation-kaynak-kod/"
+rsync -a --exclude build --exclude .gradle --exclude jniLibs --exclude local.properties --exclude tauri.properties --exclude node_modules --exclude target --exclude dist --exclude .DS_Store --exclude .git --exclude .claude --exclude gonderilecek --exclude AMAC.md --exclude PLAN.md "$K/" "$G/Zation-kaynak-kod/"
 (cd "$G" && zip -qr "$C/Zation-Windows.zip" Zation-Windows && zip -qr "$C/Zation-kaynak-kod.zip" Zation-kaynak-kod)
 cp "$K/NASIL-ACILIR.txt" "$C/"
+rm -f "$C/Zation-Android.apk"
+if [ -n "$NDK_HOME" ]; then
+  cargo tauri android build --apk --target aarch64
+  cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "$C/Zation-Android.apk"
+fi
 rm -rf "$G"
 ls -lh "$C"

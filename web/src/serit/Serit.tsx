@@ -3,10 +3,12 @@ import { arkaYaz, durumYaz, malzemeYaz, useArka, useMalzeme, yeniMi, yeniPanel }
 // Üst çubuk Safari düzenindedir (Ust.tsx): geri / ileri, adres alanı (nerede olduğun; basınca açık panolar ve aç), düzenlenebilir düğmeler, ⋯ menü.
 // Şeridin tek bir ölçeği vardır: Tam ekran → Şerit → Izgara → Liste. Adres alanındaki görünüm düğmesi, ⌥− / ⌥= ya da kıstırarak değişir.
 // Kurallar model.ts içindedir; burası onları çizer.
+import { canliMi } from './canli/sahne.ts'
+import { Iz } from './canli/Iz.tsx'
 import { termTemizle } from './Terminal.tsx'
 import { Canli } from './canli/Canli.tsx'
 import { KucukVideo } from './KucukVideo.tsx'
-import { useBosluk } from './bosluk.ts'
+import { boslukGecis, boslukYaz, useBosluk } from './bosluk.ts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type MouseEvent, useSyncExternalStore } from 'react'
 import type { Core } from '../core/wasm'
 import { durumAc, durumSakla, loadBoy, saveAyar, saveBoy, type Boy } from './ayar.ts'
@@ -226,6 +228,14 @@ export function Serit({ core }: { core: Core }) {
   const kabuk = kb.acik
   const alt = kabuk && kb.alt
   const bosluk = useBosluk()
+  // boşluktayken pencere değiştirmek ya da yenisini açmak pencerelere döndürür; alan değiştirmek arka planında bırakır
+  const onde = useRef({ alan: s.alan, act: s.st.act })
+  useEffect(() => {
+    const o = onde.current
+    onde.current = { alan: s.alan, act: s.st.act }
+    if (o.alan !== s.alan) boslukGecis()
+    else if (o.act !== s.st.act) boslukYaz(false)
+  }, [s.alan, s.st.act])
   // kapanan terminal penceresinin kabuğu da biter
   useEffect(() => {
     if (masaustu) termTemizle(new Set(tumPanolar(s).map((p) => p.id)))
@@ -245,7 +255,8 @@ export function Serit({ core }: { core: Core }) {
     <SeritOrtam.Provider value={ortam}>
       <FirmOrtam.Provider value={s.firms}>
       <div className={'app ' + boy + ' arka-' + tema.arka + ' malzeme-' + tema.malzeme + (kabuk ? ' kabuk' : '') + (alt ? ' alt' : '') + (ustSatirMi(kb) ? ' ust-satir' : ayriSatirMi(kb) ? ' iki-satir' : '') + ' cubuk-' + kb.cubukBoyu + ' menu-' + kb.menuBoy + (kb.islevIkon ? ' islev-ikon' : '') + (bosluk ? ' bosluk' : '')} style={{ '--acc': af.c, '--on': af.on, '--cb-h': cubukBoy(kb).boy + 'px' } as CSSProperties}>
-        <div className="zemin" aria-hidden><Canli arka={tema.arka} /></div>
+        {/* ilmeği olmayan arka planda boşlukta fare ışık izi bırakır */}
+        <div className="zemin" aria-hidden><Canli arka={tema.arka} />{bosluk && (!canliMi(tema.arka) || tema.arka === 'kizil') && <Iz />}</div>
         <KucukVideo />
         {/* çubuk alttayken üstte ince boş şerit: pencere buradan tutulup taşınır, Mac düğmeleri burada belirir */}
         {alt && (

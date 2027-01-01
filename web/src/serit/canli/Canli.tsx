@@ -1,22 +1,19 @@
 // CANLI ARKA PLAN: zemin katmanındaki tek canvas. Döngü: dolar, bekler, sökülür (ya da solar), yeni desenle baştan.
-// Duranlar 20 saniye dokunulmayınca sökülmeye başlar. Boşlukta fare gezdiği yeri söker, arkasından hemen örülür (bosluk.ts).
+// Örgü ve dokuma hep boştan başlar, dolunca kendiliğinden sökülür, yeniden örülür. Boşlukta fare gezdiği yeri söker, arkasından hemen örülür (bosluk.ts).
 // Sekme gizliyken tarayıcı kareleri durdurur; "hareketi azalt" açıksa bitmiş hâli çizilir ve kalır.
 import { useEffect, useRef } from 'react'
 import { SAHNELER, canliMi, type CanliArka, type Sahne } from './sahne.ts'
 import { AKIS, KAT, etkiOku, hizOku } from './hiz.ts'
 import './canli.css'
 
-/** dolduktan sonra ve son dokunuştan bu kadar sonra sökülür, sn */
-const BEKLE = 20
+/** dolduktan bu kadar sonra sökülür, sn: fare oynasa da beklemez */
+const BEKLE = 12
 /** sökülen ilmek bu kadar sonra yeniden örülür, sn */
 const ONARIM = 0.5
-let sonDokunus = 0
-if (typeof window !== 'undefined')
-  for (const t of ['pointermove', 'pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(t, () => (sonDokunus = performance.now()), { capture: true, passive: true })
 /** sökülemeyen çizimin solma süresi, sn */
 const SOLMA = 4
 /** ilk açılışta boş ekran görünmesin: bu kadarı örülü başlar */
-const BASTA = 0.35
+const BASTA = 0
 /** kaçıncı desende kalındığı pencere boyu ya da tema değişince unutulmaz */
 const kaldigi: Partial<Record<CanliArka, { tur: number; oran: number }>> = {}
 
@@ -66,7 +63,6 @@ function oynat(el: HTMLCanvasElement, ad: CanliArka): () => void {
   let gecen = 0
   let artik = 0
   let son = performance.now()
-  sonDokunus = son
   let no = 0
   // çizimin kendi saati: yavaş hızda dalga, şiş ve mekik de ağır kımıldar
   let saat = 0
@@ -178,7 +174,7 @@ function oynat(el: HTMLCanvasElement, ad: CanliArka): () => void {
       } else if (sonYirtik > an - 1000) goster()
       if (duran && !s.sil) return
       gecen += dt
-      if (gecen > BEKLE && an - sonDokunus > BEKLE * 1000) {
+      if (gecen > BEKLE) {
         durum = 'sok'
         gecen = 0
         artik = 0

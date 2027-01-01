@@ -481,12 +481,12 @@ export const BASLANGIC: { kind: Kind; ref: string | null; w: W; alt?: true }[] =
 ]
 /** yazışmalar: hepsi dar, yan yana */
 const dar = (ref: string) => ({ kind: 'web' as const, ref, w: 'n' as const })
-/** üç alanın üç ayrı arka planı */
-const koyuTema = (arka: 'kazak' | 'kilim' | 'akinti'): Tema => ({ arka, malzeme: 'cam', mod: 'dark' })
+/** üç alanın arka planı: kırmızı mavili kilim, açık renk, koyu çizgiler. Başlangıç düzeni her yerde bunlarla kurulur */
+const alanArka = (arka: 'kilim' | 'akis' | 'akinti', mod: 'dark' | 'light'): Tema => ({ arka, malzeme: 'cam', mod })
 export const BASLANGIC_ALANLAR: { id: string; ad: string; l: typeof BASLANGIC; tema: Tema }[] = [
-  { id: 'a1', ad: 'Alan 1', l: BASLANGIC, tema: koyuTema('kazak') },
-  { id: 'b2', ad: 'Alan 2', tema: koyuTema('kilim'), l: ['https://web.whatsapp.com', 'https://web.telegram.org', 'https://messages.google.com', 'https://discord.com/app'].map(dar) },
-  { id: 'b3', ad: 'Alan 3', tema: koyuTema('akinti'), l: ['https://tr.wikipedia.org', 'https://www.openstreetmap.org', 'https://github.com'].map((ref) => ({ kind: 'web' as const, ref, w: 'h' as const })) },
+  { id: 'a1', ad: 'Alan 1', l: BASLANGIC, tema: alanArka('kilim', 'dark') },
+  { id: 'b2', ad: 'Alan 2', tema: alanArka('akis', 'light'), l: ['https://web.whatsapp.com', 'https://web.telegram.org', 'https://messages.google.com', 'https://discord.com/app'].map(dar) },
+  { id: 'b3', ad: 'Alan 3', tema: alanArka('akinti', 'dark'), l: [false, true, false].map((alt) => ({ kind: 'term' as const, ref: null, w: 'h' as const, ...(alt && { alt }) })) },
 ]
 export const BASLANGIC_ALAN = BASLANGIC_ALANLAR[0].id
 /** eski sürümlerin ayrı "Başlangıç" alanı: artık yok, Alan 1 onun yerindedir */
@@ -516,7 +516,7 @@ export function baslangicKur(s: State, simdi = Date.now()): State {
     }
     st.act = st.panes[0].id
     norm(st)
-    return { ...(eski ?? { id: t.id, ad: t.ad }), tema: eski?.tema ?? t.tema, st } as Alan
+    return { ...(eski ?? { id: t.id, ad: t.ad }), tema: t.tema, st } as Alan
   })
   if (giden.length) s.kapali = tazeKapali([...giden, ...(s.kapali ?? [])], s.ay.kapaliGun, simdi)
   const yerine = new Set(uc.map((x) => x.id))

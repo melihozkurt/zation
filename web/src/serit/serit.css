@@ -1433,7 +1433,10 @@ html.bos-yolda .app>.kbu,.app.bosluk>.kbu{opacity:calc(1 - var(--bos))}
 .app.bosluk>.strip{visibility:hidden}
 .app.bosluk>.kbu{visibility:hidden;pointer-events:none}
 /* fare aşağıdayken çubuk geri belirir: buradan dönülür */
-html.bos-alt .app.bosluk>.kbu{visibility:visible;opacity:1}
+html.bos-alt .app.bosluk>.kbu,.app.bosluk>.kbu:has(.kb-panel){visibility:visible;opacity:1;pointer-events:auto}
 /* gerçek terminal (Terminal.tsx): xterm yuvayı doldurur */
 .term.term-gercek{padding:10px 6px 6px 12px;overflow:hidden;white-space:normal}
 .term-ic{height:100%}
+.zemin>.iz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* alanlar ikon görünümünde: her alanın arka planından bir yuvarlak */
+.app .kbu .kb-panel [data-yer="~alanlar"] .pi>.tl .kb-alanr,.app .kbu .kb-panel [data-yer="~alanlar"] .pi>.tl .kb-alanr i{flex:none;width:22px;height:22px;border-radius:50%}

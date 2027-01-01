@@ -1669,9 +1669,13 @@ Arka planlar listesinin başında sekiz yeni tema var; resim dosyası değil, ta
 - Sekme gizliyken çizim durur; sistemde "hareketi azalt" açıksa bitmiş hâli görünür. Saniyede en çok 30 kare.
 - Arka planlar sayfasında hareketli tema seçiliyken **hız** ayarı çıkar; örgü ve dokumada yapılış ile sökülüş ayrıdır. Hız ekran boyundan bağımsızdır (saniyede kaç ilmek); hazır hız Yavaş, örgüde saniyede 1,5 ilmek.
 - **Boşluk:** en soldaki pencereden bir adım daha sola kaydırınca pencereler parmağı izleyip çekilir, yalnız arka plan kalır; bir tuş, geri kaydırmak ya da aşağıdaki çubuğun yeri geri getirir.
-- **Boşlukta fare:** gezdiği yer sökülür ve arkasından hemen örülür. Arka planlar'daki "Fare etkisi"yle hızlandırmaya çevrilir ya da kapatılır. Çubukta işlevlerin yanında "Arka plan" kısayolu durur.
-- **Alanlar:** başlangıç düzeninde üç alanın arka planı ayrıdır (Kazak, Kilim, Akıntı). Hızlı erişim'deki açık pencereler listede yinelenmez; ikonlarının altında nokta ve zemin yoktur. Fare aşağı gelince çubuk belirir; oraya basmak döndürür.
-- **20 saniye:** dokunulmazsa dolu örgü ve dokuma (Kazak ve Kilim de) sökülmeye başlar.
+- **Boşlukta fare:** gezdiği yer sökülür ve arkasından hemen örülür. Arka planlar'daki "Fare etkisi"yle hızlandırmaya çevrilir ya da kapatılır. Boşlukta pencerenin işlevleri kalkar, yalnız "Arka plan" düğmesi durur.
+- **Alanlar:** başlangıç düzeninde üç alanın arka planı ayrıdır (Kilim, Açık cam, Akıntı). Hızlı erişim'deki açık pencereler listede yinelenmez; ikonlarının altında nokta ve zemin yoktur.
+- **Projeler:** ana menüde pencerelerin altında projelerin kendileri durur (başlıksız); Projeler kısmı aşağıda yine vardır.
+- **Menü:** alanlar ikon olarak durur; Öneriler kapalıdır (menü ayarlarından açılır). Boşlukta çubuk ve menü, pencereler geri gelmeden çalışır.
+- **Fare izi:** ilmeği olmayan arka planlarda (renk, fotoğraf, Kızıl dalga) boşlukta fare ışık izi bırakır. Fare aşağı gelince çubuk belirir; oraya basmak döndürür.
+- **Alanlar:** Alan 1 siteler, Alan 2 yazışmalar, Alan 3 üç terminal (ikisi alt alta, biri yanda). En solda boşluğa bir ekran boyu kaydırılır, aynı yolla dönülür.
+- **Örgü döngüsü:** örgü ve dokuma (Kazak ve Kilim de) boştan örülür, dolunca kendiliğinden sökülür, yeniden örülür.
 - **Başlangıç düzeni:** yeni sürümde Alan 1, Alan 2 (yazışmalar, dar) ve Alan 3 kurulur.
 - **Telefon:** ikinci satır üstte; ok düğmeleri yok, çubuğu kaydırmak pencereden pencereye geçirir.
 - **Terminal:** Mac ve Windows uygulamasında gerçek kabuktur (xterm.js + portable-pty; `src-tauri/src/term.rs`). Tarayıcı önizlemesinde örnek kalır.

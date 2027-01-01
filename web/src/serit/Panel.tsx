@@ -7,6 +7,7 @@
 // Bir şeyin sayfasına girince (pencere, alan, düzenleme ekranı) üste sağdan gelir; geri bırakılan yere döner.
 // Klavye: ↑ ↓ gezer, ↩ altına açar ya da çalıştırır, → sayfasına girer, ← ve esc geri.
 // Arama ve adres yazı alanındadır, bütün menüyü tarar. Düzenle açıkken satıra basmak kısayol verir; ⌘↩ her zaman verir.
+import { ProjeSatirlari } from './Sekmeler.tsx'
 import { createPortal, flushSync } from 'react-dom'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as Tuslama, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { useAra } from './ara.ts'
@@ -965,6 +966,12 @@ export function Panel({ sayfa, setSayfa, alt: altHam, setAlt, yuva, yuvaEn, simd
             <Pencereler s={s} kom={kom} kapat={kapat} yeni={yeniSec} yeniBas={yeniBas} devami={oneriDevam && oneriler(true)} />
           </div>
           {!kilit && <Kisayollar kom={kom} yeni={yeni} kapat={kapat} />}
+          {!kilit && (
+            <div role="group" aria-label="Projeler">
+              <YerCizgi id="~projeler" />
+              <ProjeSatirlari s={s} kom={kom} kapat={kapat} />
+            </div>
+          )}
         </Fragment>
       )
     if (kilit && !islevMi(id)) return null
