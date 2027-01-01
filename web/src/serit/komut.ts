@@ -23,7 +23,7 @@ import { macCikar } from './macPencere.ts'
 import { CEVIRI, bulunur, disariAc, linkOf, macBul, okumaAc, okunur, paylas, yazdir, yazdirilir, yenile, yenilenir } from './sayfa.ts'
 import { geriGit, geriOlur, ileriGit, ileriOlur } from './gecmis.ts'
 import { grubaAcKapa, gruptaMi, yerimiEkle } from './yerimi.ts'
-import { masaustu, webIs, yapisEylem } from './yerli.ts'
+import { masaustu, yerliGorunum, webIs, yapisEylem } from './yerli.ts'
 import { genelAcKapa, genelSimdi } from './durum.ts'
 import { SECINCE } from './yerayar.ts'
 import { sayfalarOf } from './sayfalar.ts'
@@ -185,7 +185,7 @@ export function komutlarOf({ s, d, ayar, tema, temaYaz, sayfalar, calan, ekran }
   const yaklas = (n: number) => kabukYaz({ yakin: Math.round(Math.min(YAKIN[1], Math.max(YAKIN[0], n)) * 10) / 10 })
   const site = cur?.kind === 'web' && !!cur.ref && cur.ref !== BASLA ? cur.ref : ''
   // Mac uygulamasındaki işler yalnız orada, sayfası açık bir sitede
-  const yerliSite = !!site && masaustu
+  const yerliSite = !!site && yerliGorunum
   const pipli = cur && site && (videolu(cur) || (yerliSite && !calan)) ? cur : tumPanolar(s).find((p) => p.id === calan?.id && videolu(p))
   const siteler = l.filter((p) => p.kind === 'web' && p.ref && p.ref !== BASLA && !p.gizli)
   /** Hızlı erişim'deki anahtarı */

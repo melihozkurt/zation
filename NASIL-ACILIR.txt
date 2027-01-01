@@ -3,6 +3,7 @@ ZATION - NASIL AÇILIR
 Hangisi sana lazım?
 - Windows'ta denemek için: Zation-Windows.zip
 - Mac'te denemek için: Zation-Mac.zip (Apple çipli Mac: M1 ve sonrası)
+- Linux'ta denemek için: Zation-Linux.AppImage ya da Zation-Linux.deb (64 bit Intel/AMD)
 - Android telefonda denemek için: Zation-Android.apk
 - Kodla uğraşmak için: Zation-kaynak-kod.zip
 
@@ -24,6 +25,11 @@ ANDROID
 1. Zation-Android.apk dosyasını telefona indir ve aç.
 2. "Bu kaynaktan yükleme" izni sorulursa, indirdiğin uygulama (tarayıcı ya da Dosyalar) için izin ver.
 Telefon sürümü ilk denemedir: arayüz ve arka planlar çalışır. Bazı siteler pencere içinde açılmaz, terminal yalnız bilgisayardadır.
+
+LINUX
+AppImage: dosyaya sağ tıkla > Özellikler > "Program olarak çalıştır", sonra çift tıkla. Ubuntu'da açılmazsa: sudo apt install libfuse2
+Ubuntu / Debian: sudo apt install ./Zation-Linux.deb
+Linux sürümü ilk denemedir: terminal çalışır; bazı siteler pencere içinde açılmaz.
 
 KAYNAK KODU
 Gerekenler: Node 22 ya da yenisi, Rust (rustup.rs).

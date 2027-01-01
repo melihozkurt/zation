@@ -15,7 +15,7 @@ import { Panel } from './parca.tsx'
 import { cerceveIzin, izinCoz, useIzin } from './izin.ts'
 import { izinIste, useMac } from './macPencere.ts'
 import { useUygulamalar } from './uygulamalar.ts'
-import { kutuOlc, masaustu, webGit, webYerlestir, yerliAdres, resimAbone, resimOku } from './yerli.ts'
+import { kutuOlc, masaustu, yerliGorunum, webGit, webYerlestir, yerliAdres, resimAbone, resimOku } from './yerli.ts'
 
 type Props = { p: Pane; mini?: boolean }
 
@@ -241,7 +241,7 @@ function WebBody({ p, mini }: Props) {
   const h = host(url)
   const { allow, sandbox } = cerceveIzin(izinCoz(useIzin(!!p.gizli), h))
   // önizlemede YouTube videosu gömülü oynatıcıda açılır; kapanınca medya düğmeleri de gider
-  const video = masaustu || mini ? undefined : ytGomme(url)
+  const video = yerliGorunum || mini ? undefined : ytGomme(url)
   useEffect(() => (video ? () => medyaSil(p.id) : undefined), [video, p.id])
   if (mini)
     return (
@@ -250,7 +250,7 @@ function WebBody({ p, mini }: Props) {
         <div className="note">{p.baslik ? h : 'Web sitesi'}</div>
       </div>
     )
-  if (masaustu && yerliAdres(url)) return <YerliWeb p={p} url={url} />
+  if (yerliGorunum && yerliAdres(url)) return <YerliWeb p={p} url={url} />
   // adres ya da izinleri değişince çerçeve yeniden kurulur; öteki eylemlerde yerinde kalır, sayfa baştan yüklenmez
   return (
     <CihazKutu c={p.cihaz}>

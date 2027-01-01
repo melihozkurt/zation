@@ -1,0 +1,42 @@
+# Linux paketi Mac'te derlenemez: GitHub'ın Linux makinesinde derlenip verilen sürüme eklenir.
+# Çalıştırmak: gh workflow run linux.yml -f surum=v0.1.2
+name: Linux paketi
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: Paketlerin ekleneceği sürüm etiketi
+        required: true
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Sistem kitaplıkları
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Rust
+        run: |
+          rustup update stable
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+      - name: Derle
+        working-directory: web
+        run: |
+          npm ci
+          npx -y @tauri-apps/cli@2.13.1 build
+      - name: Sürüme ekle
+        working-directory: web/src-tauri/target/release/bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ inputs.surum }}
+        run: |
+          cp appimage/*.AppImage Zation-Linux.AppImage
+          cp deb/*.deb Zation-Linux.deb
+          gh release upload "$SURUM" Zation-Linux.AppImage Zation-Linux.deb --clobber --repo "$GITHUB_REPOSITORY"

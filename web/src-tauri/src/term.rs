@@ -34,7 +34,7 @@ fn kabuk() -> CommandBuilder {
   let (mut k, ev) = (CommandBuilder::new("powershell.exe"), std::env::var("USERPROFILE"));
   #[cfg(not(windows))]
   let (mut k, ev) = {
-    let mut k = CommandBuilder::new(std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into()));
+    let mut k = CommandBuilder::new(std::env::var("SHELL").unwrap_or_else(|_| if cfg!(target_os = "macos") { "/bin/zsh" } else { "/bin/bash" }.into()));
     // giriş kabuğu: Finder'dan açılan uygulamada da PATH kullanıcınınki olur
     k.arg("-l");
     if std::env::var_os("LANG").is_none() {

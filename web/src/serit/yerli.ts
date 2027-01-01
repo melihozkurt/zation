@@ -15,6 +15,8 @@ export const masaustu = typeof window !== 'undefined' && '__TAURI_INTERNALS__' i
 /** Windows uygulaması: pencere düğmeleri bizim çizdiklerimizdir */
 export const windows = masaustu && /Windows/.test(navigator.userAgent)
 if (windows) document.documentElement.classList.add('windows')
+/** Sitelerin ayrı yerel görünümü. Linux'ta yerine oturmaz (Tauri sınırı): orada siteler web sürümündeki gibi çerçevede açılır */
+export const yerliGorunum = masaustu && !/Linux/.test(navigator.userAgent)
 
 /** Açıkken web görünümlerini gizleyen katmanlar: menüler, arama, sağ tık menüsü. */
 const ORTU = '.pop, .ctx, .lsy, .kb-pop, .app.bosluk, .bos-yolda'

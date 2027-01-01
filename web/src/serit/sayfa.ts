@@ -2,7 +2,7 @@
 import { FIRMS } from './data.ts'
 import { BASLA, info, type Action, type Pane } from './model.ts'
 import { macKomut } from './macPencere.ts'
-import { disAc, masaustu, webIs, webYenile } from './yerli.ts'
+import { disAc, masaustu, yerliGorunum, webIs, webYenile } from './yerli.ts'
 
 /** İçinde sayfa olan sekmeler yenilenir: web sayfası ve canlı uygulama (ör. Pin'in Board'u); başlangıç sayfası değil. */
 export const yenilenir = (p: Pane) => p.ref !== BASLA && (p.kind === 'web' || p.kind === 'proj')
@@ -26,7 +26,7 @@ export const paylas = (p: Pane): void => {
 export const CEVIRI = 'https://translate.google.com/translate?sl=auto&tl=tr&u='
 /** Başka bir sitenin sayfasına yalnız Mac uygulamasında dokunulur (tarayıcı önizlemesinde yasak). */
 const siteMi = (p: Pane) => p.kind === 'web' && p.ref !== BASLA
-const yabanci = (p: Pane) => siteMi(p) && !masaustu
+const yabanci = (p: Pane) => siteMi(p) && !yerliGorunum
 
 /** Yalnız bu panoyu yazdırır: tarayıcının yazdır penceresinde "PDF olarak kaydet" seçilir. */
 export function yazdirSayfa(pid: string): void {
