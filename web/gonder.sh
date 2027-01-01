@@ -12,7 +12,7 @@ codesign --force --deep -s - src-tauri/target/release/bundle/macos/Zation.app
 (cd src-tauri && CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc cargo build --release --features tauri/custom-protocol --target x86_64-pc-windows-gnu --target-dir target/win)
 mkdir -p "$C" "$G/Zation-Windows" "$G/Zation-kaynak-kod"
 rm -f "$C/Zation-Mac.zip" "$C/Zation-Windows.zip" "$C/Zation-kaynak-kod.zip"
-ditto -c -k --keepParent src-tauri/target/release/bundle/macos/Zation.app "$C/Zation-Mac.zip"
+ditto -c -k --norsrc --noextattr --keepParent src-tauri/target/release/bundle/macos/Zation.app "$C/Zation-Mac.zip"
 cp "$W/zation.exe" "$G/Zation-Windows/Zation.exe"
 cp "$W/WebView2Loader.dll" "$G/Zation-Windows/"
 # AMAC.md ve PLAN.md kişisel notlardır, gönderilmez
