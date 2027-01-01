@@ -81,6 +81,7 @@ export const P: Record<string, string> = {
 'tam-ekran':'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
 'cerez':'<path d="M12 3a9 9 0 1 0 9 9 4 4 0 0 1-5-4 4 4 0 0 1-4-5"/><circle cx="8.5" cy="10.5" r=".6"/><circle cx="15.5" cy="15.5" r=".6"/><circle cx="10" cy="16" r=".6"/>',
 'eklenti':'<path d="M9 4.5a2.5 2.5 0 0 1 5 0V6h3a1 1 0 0 1 1 1v3h1.5a2.5 2.5 0 0 1 0 5H18v3a1 1 0 0 1-1 1h-3v-1.5a2.5 2.5 0 0 0-5 0V20H6a1 1 0 0 1-1-1v-3h1.5a2.5 2.5 0 0 0 0-5H5V7a1 1 0 0 1 1-1h3z"/>',
+'pip':'<path d="M21 10V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="9" height="7" rx="1.5"/>',
 'okuma':'<path d="M4 5h16"/><path d="M4 10h16"/><path d="M4 15h10"/><path d="M4 20h7"/>',
 'yana-sabitle':'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M14 9l3 3-3 3"/>',
 'qr':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',

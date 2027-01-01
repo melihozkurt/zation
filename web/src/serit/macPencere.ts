@@ -218,7 +218,7 @@ function delikAc(): void {
     const k = pencereYeri.get(id)
     const r = e.getBoundingClientRect()
     const s = e.closest('.strip')?.getBoundingClientRect()
-    const acik = !!k && durum.oturan.has(id) && (goruntu ? !kayiyor && !!s && r.left >= s.left - 2 && r.right <= s.right + 2 : delikli.has(id)) && !e.closest('.app.izgara, .app.liste')
+    const acik = !!k && durum.oturan.has(id) && (goruntu ? !kayiyor && !!s && r.left >= s.left - 2 && r.right <= s.right + 2 : delikli.has(id)) && !e.closest('.app.izgara, .app.liste, .app.bosluk')
     if (acik !== 'delik' in e.dataset) {
       if (acik) e.dataset.delik = '1'
       else delete e.dataset.delik

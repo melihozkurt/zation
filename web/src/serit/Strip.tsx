@@ -1,4 +1,5 @@
 import { yeniPanel } from './durum.ts'
+import { boslukCek } from './bosluk.ts'
 // ŞERİT: panolar tek sırada, yan yana; üst üste binmez. Yatay kayar, bırakınca en yakın panonun başına oturur.
 import { Ico } from './Ico.tsx'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
@@ -234,6 +235,18 @@ export function Strip({ s, gir }: { s: State; gir: (id: string | null) => void }
       yaz(c.v)
       if (c.v >= 1) yeniSekme(now)
     }
+    // parmakla: şeridin en başındayken sağa çekmek boşluğa doğru kaydırır
+    let parmak: number | null = null
+    const indi = (t: TouchEvent) => {
+      parmak = e.scrollLeft <= 1 ? t.touches[0].clientX : null
+    }
+    const surdu = (t: TouchEvent) => {
+      if (parmak === null) return
+      boslukCek(t.touches[0].clientX - parmak)
+      parmak = t.touches[0].clientX
+    }
+    e.addEventListener('touchstart', indi, { passive: true })
+    e.addEventListener('touchmove', surdu, { passive: true })
     const wheel = (w: WheelEvent) => {
       const app = e.closest('.app')
       const tam = !!app?.classList.contains('tam')
@@ -269,6 +282,7 @@ export function Strip({ s, gir }: { s: State; gir: (id: string | null) => void }
         const i = ids.indexOf(act)
         const sonda = i === ids.length - 1
         if (dx < 0 && c.v) sifirla()
+        if (dx < 0 && i <= 0) return boslukCek(-dx)
         if (sonda && dx > 0) {
           if (yeniHareket) c.hazir = true
           return halka(dx, now)
@@ -287,7 +301,15 @@ export function Strip({ s, gir }: { s: State; gir: (id: string | null) => void }
       // Şerit
       const sonda = e.scrollLeft + e.clientWidth >= e.scrollWidth - 2
       if (!sonda) c.hazir = false
-      if (dx < 0) return sifirla()
+      if (dx < 0) {
+        sifirla()
+        // en soldayken kaydırmayı sürdürmek pencereleri yana çeker
+        if (e.scrollLeft <= 1) {
+          w.preventDefault()
+          boslukCek(-dx)
+        }
+        return
+      }
       if (!sonda) return
       if (yeniHareket) c.hazir = true
       halka(dx, now)
@@ -297,6 +319,8 @@ export function Strip({ s, gir }: { s: State; gir: (id: string | null) => void }
     kok.addEventListener('wheel', wheel as EventListener, { passive: false })
     return () => {
       kok.removeEventListener('wheel', wheel as EventListener)
+      e.removeEventListener('touchstart', indi)
+      e.removeEventListener('touchmove', surdu)
       clearTimeout(c.t)
       yaz(0)
     }

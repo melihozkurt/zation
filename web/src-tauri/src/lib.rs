@@ -10,6 +10,7 @@ mod pencere;
 mod resim;
 mod uygulama;
 mod tus;
+mod term;
 #[doc(hidden)]
 pub mod veri;
 mod web;
@@ -140,6 +141,7 @@ pub fn run() {
     })
     .invoke_handler(tauri::generate_handler![
       cubuk_yeri, pencere_dugme, tus::tus_bagli, arayuz_odak, dikte, emoji,
+      term::term_ac, term::term_yaz, term::term_boy, term::term_temizle,
       web::web_ac,
       web::web_gizle,
       web::web_kapat,

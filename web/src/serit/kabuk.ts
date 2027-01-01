@@ -394,8 +394,8 @@ export const cubukCikar = (ham: string): void => ((id) => kabukYaz({ cubukBol: a
 /** İkonu değiştirir; boş verilirse kendi ikonuna döner. */
 export const ikonYaz = (id: string, i?: string): void => kabukYaz({ ikonlar: Object.fromEntries(Object.entries({ ...ayar.ikonlar, [id]: i }).filter((x): x is [string, string] => !!x[1])) })
 
-/** Öndekinin çubukta hazır duran düğmeleri: sitede okuma, yer imi ve paylaş, ötekilerde ilk üçü */
-const HAZIR_KISA: Record<string, string[]> = { web: ['okuma', 'yerimi', 'paylas'], 'web-cihaz': ['cihaz', 'kucult', 'gercek', 'buyut', 'disari'] }
+/** Öndekinin çubukta hazır duran düğmeleri: sitede okuma, video varsa resim içinde resim, yer imi ve paylaş, ötekilerde ilk üçü */
+const HAZIR_KISA: Record<string, string[]> = { web: ['okuma', 'pip', 'yerimi', 'paylas'], 'web-cihaz': ['cihaz', 'kucult', 'gercek', 'buyut', 'disari'] }
 /** Öndekinin çubuktaki kendi düğmeleri: seçilenler, hiç seçilmediyse hazır olanlar. Hepsi çıkarılırsa boş kalır */
 export const seciliKisa = (a: KabukAyar, k: string, hepsi: string[]): string[] => (a.secili[k] ?? HAZIR_KISA[k] ?? hepsi.slice(0, 3)).filter((id) => hepsi.includes(id))
 

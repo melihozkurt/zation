@@ -3,8 +3,11 @@ import { arkaYaz, durumYaz, malzemeYaz, useArka, useMalzeme, yeniMi, yeniPanel }
 // Üst çubuk Safari düzenindedir (Ust.tsx): geri / ileri, adres alanı (nerede olduğun; basınca açık panolar ve aç), düzenlenebilir düğmeler, ⋯ menü.
 // Şeridin tek bir ölçeği vardır: Tam ekran → Şerit → Izgara → Liste. Adres alanındaki görünüm düğmesi, ⌥− / ⌥= ya da kıstırarak değişir.
 // Kurallar model.ts içindedir; burası onları çizer.
+import { termTemizle } from './Terminal.tsx'
 import { Canli } from './canli/Canli.tsx'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { KucukVideo } from './KucukVideo.tsx'
+import { useBosluk } from './bosluk.ts'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type MouseEvent, useSyncExternalStore } from 'react'
 import type { Core } from '../core/wasm'
 import { durumAc, durumSakla, loadBoy, saveAyar, saveBoy, type Boy } from './ayar.ts'
 import { CtxMenu, type MenuAt } from './CtxMenu.tsx'
@@ -19,7 +22,7 @@ import { Kabuk } from './Kabuk.tsx'
 import { useKabuk, kabukSimdi, cubukBoy } from './kabuk.ts'
 import { Kilit } from './Kilit.tsx'
 import type { Tema } from './tema.ts'
-import { ayriSatirMi, ustSatirMi } from './cubukboy.ts'
+import { ayriSatirMi, ustSatirMi, telefonMu } from './cubukboy.ts'
 import { medyaDinle } from './medyaOlay.ts'
 import { arayuzYakin, cssOlcek, masaustu, webDinle, webTemizle } from './yerli.ts'
 import { useSurukle } from './surukle.ts'
@@ -222,13 +225,28 @@ export function Serit({ core }: { core: Core }) {
   const af = FIRMS[cur ? cur.fm : s.firm]
   const kabuk = kb.acik
   const alt = kabuk && kb.alt
+  const bosluk = useBosluk()
+  // kapanan terminal penceresinin kabuğu da biter
+  useEffect(() => {
+    if (masaustu) termTemizle(new Set(tumPanolar(s).map((p) => p.id)))
+  }, [s])
+  // telefon boyuna geçince satırın yeri değişir
+  useSyncExternalStore(
+    (f) => {
+      const m = matchMedia('(max-width: 760px)')
+      m.addEventListener('change', f)
+      return () => m.removeEventListener('change', f)
+    },
+    telefonMu,
+  )
   // Mac: pencere düğmelerinin hizası çubuğun yerine göre değişir
   useEffect(() => cubukYeri(alt), [alt])
   return (
     <SeritOrtam.Provider value={ortam}>
       <FirmOrtam.Provider value={s.firms}>
-      <div className={'app ' + boy + ' arka-' + tema.arka + ' malzeme-' + tema.malzeme + (kabuk ? ' kabuk' : '') + (alt ? ' alt' : '') + (ustSatirMi(kb) ? ' ust-satir' : ayriSatirMi(kb) ? ' iki-satir' : '') + ' cubuk-' + kb.cubukBoyu + ' menu-' + kb.menuBoy + (kb.islevIkon ? ' islev-ikon' : '')} style={{ '--acc': af.c, '--on': af.on, '--cb-h': cubukBoy(kb).boy + 'px' } as CSSProperties}>
+      <div className={'app ' + boy + ' arka-' + tema.arka + ' malzeme-' + tema.malzeme + (kabuk ? ' kabuk' : '') + (alt ? ' alt' : '') + (ustSatirMi(kb) ? ' ust-satir' : ayriSatirMi(kb) ? ' iki-satir' : '') + ' cubuk-' + kb.cubukBoyu + ' menu-' + kb.menuBoy + (kb.islevIkon ? ' islev-ikon' : '') + (bosluk ? ' bosluk' : '')} style={{ '--acc': af.c, '--on': af.on, '--cb-h': cubukBoy(kb).boy + 'px' } as CSSProperties}>
         <div className="zemin" aria-hidden><Canli arka={tema.arka} /></div>
+        <KucukVideo />
         {/* çubuk alttayken üstte ince boş şerit: pencere buradan tutulup taşınır, Mac düğmeleri burada belirir */}
         {alt && (
           <div

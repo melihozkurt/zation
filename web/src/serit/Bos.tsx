@@ -18,7 +18,9 @@ export function Bos({ kom, odakla, gizli }: { kom: Komut[]; /** gizli alan ya da
     // dokunmatikte klavye kendiliğinden açılmaz; başka bir yere yazılıyorsa odak alınmaz
     if (odakla && matchMedia('(hover:hover)').matches && !document.activeElement?.closest('input,textarea,[contenteditable]')) girdi.current?.focus({ preventScroll: true })
   }, [odakla])
-  const son = kom.filter((k) => k.id.startsWith('kapali/')).slice(0, 3)
+  // Hızlı erişim'dekiler kapatılınca burada bir daha görünmez
+  const sabit = new Set(kom.flatMap((k) => (k.id.startsWith('genel/') ? [k.n] : [])))
+  const son = kom.filter((k) => k.id.startsWith('kapali/') && !sabit.has(k.n)).slice(0, 3)
   const genel = kom.filter((k) => k.id.startsWith('genel/')).slice(0, 8)
   return (
     <div className="kb-sabit be">

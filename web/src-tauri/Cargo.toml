@@ -1,6 +1,6 @@
 [package]
 name = "zation"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zation: uygulama yöneticisi"
 authors = []
 license = ""
@@ -23,6 +23,7 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.13.1", features = ["unstable", "macos-private-api", "devtools"] }
 tauri-plugin-log = "2"
+portable-pty = "0.9.0"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
@@ -33,3 +34,7 @@ base64 = "0.21"
 [[test]]
 name = "webkit"
 harness = false
+
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.39"
+windows = "0.62"

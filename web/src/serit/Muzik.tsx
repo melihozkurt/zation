@@ -1,4 +1,4 @@
-// MEDYA KISMI: Terminal gibi, açık bütün medyalar alt alta. Satırların yeri pencerelerin sırasıdır, çalan değişince oynamaz; denetlenenin düğmeleri kendi satırının altındadır. Sonra kapatılanlar, müziğin açılacağı siteler, en sonda Mac uygulamaları.
+// MEDYA KISMI: Terminal gibi, açık bütün medyalar alt alta. Satırların yeri pencerelerin sırasıdır, çalan değişince oynamaz; denetlenenin düğmeleri ve ses en üstteki denetim kısmındadır. Sonra kapatılanlar, müziğin açılacağı siteler, en sonda Mac uygulamaları.
 import { Fragment, type CSSProperties } from 'react'
 import { PanoIko, SiteIko } from './PanoIko.tsx'
 import { Ico } from './Ico.tsx'
@@ -72,19 +72,22 @@ export function Muzik({ s, kapat }: { s: State; kapat: () => void }) {
   const uyglar = MUZIK_UYG.flatMap((u) => (uygOf(u) ? [{ u, x: uygOf(u)! }] : []))
   return (
     <>
-      {l.length > 0 && <SesAyar l={l} />}
-      {l.toSorted((a, b) => sirada(a) - sirada(b)).map((m) => (
-        <Fragment key={m.id}>
-          {satir(m)}
-          {m === bir && (
-            <div className="kb-calar" role="group" aria-label={m.baslik || 'Çalan'}>
-              {DUGME.map(([is, n, i]) => (
-                <button key={is} disabled={is === 'sonraki' && !m.sonraki} aria-label={n} onClick={() => medyaYap(m, is)}><Ico n={i} s={22} /></button>
-              ))}
-            </div>
-          )}
-        </Fragment>
-      ))}
+      {/* üstte denetim kısmı: çalanın düğmeleri ve ses. Altında doğrudan pencereler */}
+      {bir && (
+        <>
+          <div className="kb-calar" role="group" aria-label={bir.baslik || 'Çalan'}>
+            {DUGME.map(([is, n, i]) => (
+              <Fragment key={is}>
+                {is === 'ileri' && <button aria-label={bir.caliyor ? 'Durdur' : 'Başlat'} onClick={() => medyaYap(bir, 'oynat')}><Ico n={bir.caliyor ? 'pause' : 'play'} s={22} /></button>}
+                <button disabled={is === 'sonraki' && !bir.sonraki} aria-label={n} onClick={() => medyaYap(bir, is)}><Ico n={i} s={22} /></button>
+              </Fragment>
+            ))}
+          </div>
+          <SesAyar l={l} />
+          <div className="kb-cizgi" />
+        </>
+      )}
+      {l.toSorted((a, b) => sirada(a) - sirada(b)).map((m) => <Fragment key={m.id}>{satir(m)}</Fragment>)}
       {calanlar.length > 1 && <Satir n="Tümünü durdur" iko="pause" bas={() => calanlar.forEach((m) => medyaYap(m, 'oynat'))} />}
       {l.length > 0 && kapanan.length + uyglar.length > 0 && <div className="kb-cizgi" />}
       {kapanan.map((p) => (

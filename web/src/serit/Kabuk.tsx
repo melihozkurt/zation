@@ -35,7 +35,8 @@ import { ziyaretIsle } from './izler.ts'
 import { secimBagla } from './secim.ts'
 import { tamAdres } from './cihaz.ts'
 import { medyaSec } from './medya.ts'
-import { useMedya } from './medyaOlay.ts'
+import { boslukYaz, useBosluk } from './bosluk.ts'
+import { useHazir, useMedya } from './medyaOlay.ts'
 import { calanaGit, BASLA, info, kilitliMi, siteAdi, tumPanolar, vis, yandaki, type Pane, type State } from './model.ts'
 import { useSerit } from './ortam.ts'
 import { BU_PENCERE, Panel, type PanelAlt } from './Panel.tsx'
@@ -186,7 +187,12 @@ export function Kabuk({ s, tema, temaYaz }: { s: State; tema: Tema; temaYaz: (x:
     setAcik(true)
   }
   /** Yeni pencere boş pencere açmaz: Aç sayfasını getirir, seçilen ya da yazılan yeni pencerede açılır */
-  const yeniAc = () => panelAc('ac', null, true)
+  // yeni pencere yer imleriyle değil Projeler'le karşılar
+  const yeniAc = () => {
+    kabukYaz(yerSecili(ayar, 'projeler'))
+    setUgrak(null)
+    panelAc('ac', null, true)
+  }
   /** Çubuktaki düğmenin kendi bölümü: menü ondaysa kapatır, değilse onu açar. */
   const bolumde = (k: string) => acik && (k === 'sayfak' ? alt === BU_PENCERE : !alt && sayfa === k)
   const bolumAc = (k: string) => () => (bolumde(k) ? kapat() : panelAc(k))
@@ -252,7 +258,9 @@ export function Kabuk({ s, tema, temaYaz }: { s: State; tema: Tema; temaYaz: (x:
   // Okların işi en son basılan yere uyar: uygulamanın içi → onun kendi sayfaları (sitede geri ve ileri), boş yer → pencereler.
   // Kendi sayfası olmayanın içi de pencereler demektir. Dar ekranda oklar yoktur, çubuk kaydırılır: orada içine basmak hep pencerelerdir.
   // Boş alanda gezilecek pencere yoktur: orada hep alanlar. Elle değiştirmek (sağdaki düğmede bekle, dokunmatikte basılı tut) sonraki basışa kadar sürer.
-  const ok: OkMod = !s.st.panes.length ? 'alan' : ayar.ok
+  // telefonda çubuğu kaydırmak hep pencereden pencereye geçirir
+  const telefon = tumEn > 0 && tumEn <= 760
+  const ok: OkMod = !s.st.panes.length ? 'alan' : telefon ? 'sekme' : ayar.ok
   useEffect(() => {
     const sec = (m: OkMod) => ayar.oklar.includes(m) && ayar.ok !== m && kabukYaz({ ok: m })
     const indi = (e: PointerEvent) => {
@@ -388,6 +396,9 @@ export function Kabuk({ s, tema, temaYaz }: { s: State; tema: Tema; temaYaz: (x:
   }
 
   // çubuğun iki yanı bölümlerdir (Cubuk.tsx): solda her yerde aynı duranlar, sağda öndeki pencereye göre çalışanlar; kisalar öndeki uygulamanın kendi sayfaları. Mobilde çıkmaz.
+  // sayfada video belirince düğmesi de belirir (sayfalar.ts)
+  useHazir()
+  const bosluk = useBosluk()
   const sayfalar = sayfalarOf(cur, d)
   const ada = (k: string) => !ayar.adaGizli.includes(k)
   const boy = cubukBoy(ayar)
@@ -672,16 +683,29 @@ export function Kabuk({ s, tema, temaYaz }: { s: State; tema: Tema; temaYaz: (x:
   const islevler = (
     <>
       {/* iki kısım: önde ne varsa onun işlevleri (pencere, açıksa menü), yanında kullanıcının koydukları. İkincisi yerinden oynamaz */}
-      {acik && enUstte ? <div className="kb-yigin cam kb-kisa" ref={setYuva} /> : orta.length > 0 && <div className="kb-yigin cam kb-kisa">{orta}</div>}
+      {/* boşlukta işlevlerin yanında arka planın kısayolu da durur (bosluk.ts) */}
+      {acik && enUstte ? <div className="kb-yigin cam kb-kisa" ref={setYuva} /> : (orta.length > 0 || bosluk) && (
+        <div className="kb-yigin cam kb-kisa">
+          {orta}
+          {bosluk && (
+            <button className="kb-d kb-adli kb-arkakisa" onClick={() => panelAc('kg:arka')}>
+              <Ico n="image" s={18} />
+              <span>Arka plan</span>
+            </button>
+          )}
+        </div>
+      )}
       {!sagAltta && yanBolum(true)}
       {ustte && dar && medya}
     </>
   )
-  const oklar = ada('gecis') && (
+  /* telefonda ok düğmeleri yoktur: pencere de çubuk da parmakla kaydırılır */
+  const oklar = ada('gecis') && !telefon && (
     <div className="kb-yigin cam">
-      {dg('Geri', okSol, () => okGeri?.(), { dis: !okGeri, bekle: -1 })}
-      {/* son pencereden sonrası boş yerdir: basınca orada yenisi açılır (beklemek açmaz) */}
-      {ok === 'sekme' && cur && !sonrakiS ? dg('Yeni pencere', 'plus', yeniAc) : dg('İleri', okSag, () => okIleri?.(), { dis: !okIleri, bekle: 1 })}
+      {/* en soldaki pencereden bir adım daha: yalnız arka plan (bosluk.ts) */}
+      {dg('Geri', okSol, () => (okGeri ? okGeri() : boslukYaz(true)), { dis: !okGeri && !(ok === 'sekme' && cur), bekle: okGeri ? -1 : undefined })}
+      {/* son pencerede ok aynı kalır: bir daha basınca yenisi açılır (beklemek açmaz) */}
+      {ok === 'sekme' && cur && !sonrakiS ? dg('Yeni pencere', okSag, yeniAc) : dg('İleri', okSag, () => okIleri?.(), { dis: !okIleri, bekle: 1 })}
     </div>
   )
   const cekmeceDugme = (yan: 'sol' | 'sag', n: string, i: string) =>

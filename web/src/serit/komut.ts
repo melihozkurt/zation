@@ -1,7 +1,8 @@
 // KOMUTLAR: kabuğun yapabildiği her şey tek listede. Tümü, Bu pencere, çubuğun sağındaki düğmeler, Çubuğu düzenle, arama ve
 // kısayol tuşları hep buradan okur; yeni bir komut eklemek için burası yeter. Açılan şeyler (sekme, site, uygulama…) ogeler.ts'ten eklenir.
+import { boslukYaz } from './bosluk.ts'
 import { SES_ADIM, uygMu, type Medya } from './medya.ts'
-import { medyaSes, medyaYap } from './medyaOlay.ts'
+import { medyaSes, medyaYap, pipAc, videolu } from './medyaOlay.ts'
 import { adSor } from './klasor.ts'
 import { ISLEV_KUTU, ISLEV_YERI, UST_SEKME, ayriSatirMi } from './cubukboy.ts'
 import { ALTERNATIFLER } from '../alternatifler/liste.ts'
@@ -9,7 +10,7 @@ import { sohbetAc, yzModeller } from './sohbet.ts'
 import { ALTLAR, AYAR } from './islevyer.ts'
 import { CIHAZLAR, cihazOlur } from './cihaz.ts'
 import { FIRMS } from './data.ts'
-import { BASLA, MODS, alanKapali, WI, WN, YAPIS_IC, KAPALI_GUN, TOPLA_GUN, bolOf, buyukMu, yandaki, calanaGit, info, kilitliMi, vis, type Action, type Pane, type State } from './model.ts'
+import { tumPanolar, BASLA, MODS, alanKapali, WI, WN, YAPIS_IC, KAPALI_GUN, TOPLA_GUN, bolOf, buyukMu, yandaki, calanaGit, info, kilitliMi, vis, type Action, type Pane, type State } from './model.ts'
 import { CUBUK_RENK, CUBUK_TON, type CubukRenk, STILLER, gorunenStil, kendiTema, stilAdi, stilSira, type Tema } from './tema.ts'
 import { kendiSimdi } from './kendiarka.ts'
 import { HAZIR_BOY, SUNUM_OLCEK } from './sunum.ts'
@@ -103,7 +104,7 @@ export const anaGrup = (k: Komut): string => (k.grup.startsWith(IC_GRUP) ? 'ic' 
 const ARA: Record<string, string> = {
   // seçeneklerin eş anlamlıları: yazılınca o seçenek işaretli gelir
   'renk/dark': 'dark mode koyu tema karanlık mod gece modu', 'renk/light': 'light mode açık tema aydınlık mod', 'bol/yok': 'ayır bölmeyi kaldır unsplit tek', 'bol/yan': 'side by side ikiye böl',
-  bul: 'find in page search ara', 'web/okuma': 'reader mode reading okuyucu', yazdir: 'print save pdf kaydet', 'web/kopya': 'copy link url adres', 'web/paylas': 'share gönder',
+  bul: 'find in page search ara', 'web/okuma': 'reader mode reading okuyucu', 'web/pip': 'pip picture in picture küçük video pencere kenara al yüzen', yazdir: 'print save pdf kaydet', 'web/kopya': 'copy link url adres', 'web/paylas': 'share gönder',
   'web/buyut': 'yakınlık zoom in büyüt yazı', 'web/kucult': 'yakınlık zoom out küçült yazı', 'web/gercek': 'yakınlık actual size reset zoom', cevir: 'translate çeviri', 'web/yerimi': 'bookmark favorite yer imi favori sık kullanılanlar', oku: 'reading list read later sonra oku',
   disari: 'open in default browser safari chrome', geri: 'back page history sayfa', ileri: 'forward page history sayfa', qr: 'qr code kod telefon', sorun: 'report problem bug bildir', sayfa: 'site settings permissions izin gizlilik eklenti',
   kapat: 'sekmeyi close tab window', digerleri: 'close other tabs', sagdaki: 'close tabs to the right', cogalt: 'duplicate tab kopyala', geriac: 'reopen closed tab undo geri al', yenile: 'reload refresh', onceki: 'previous tab', sonraki: 'next tab',
@@ -130,7 +131,7 @@ export const alanIko = (x: { gizli?: boolean; ikon?: string }): string => x.ikon
 const ASAGI_AD = { onde: 'Öndeki pencerenin', son: 'Son açılan' } as const
 const KISA: Record<string, string> = {
   kapat: 'Kapat', cogalt: 'Çoğalt', ad: 'Ad ver', favori: 'Başta sabit', buyut: 'Büyüt', kucult: 'Küçült', sabitle: 'Kenara sabit', ikili: 'İkili', ana: 'Hızlı erişim', solda: 'Sol ikonlar', cikar: 'Dışarı çıkar', 'ekran-al': 'Ekran resmi', ses: 'Sesle yaz', emoji: 'Emoji',
-  geri: 'Geri', ileri: 'İleri', yenile: 'Yenile', 'web/sade': 'Gizle', 'web/koyu': 'Koyulaştır', 'web/sessiz': 'Sessiz', yanmenu: 'Yan menü', 'web/ham': 'Tam yenile', bul: 'Bul', 'web/okuma': 'Okuma', 'web/cihaz': 'Cihaz', cevir: 'Çevir', 'web/buyut': 'Yakınlaştır', 'web/kucult': 'Uzaklaştır', 'web/gercek': 'Gerçek',
+  geri: 'Geri', ileri: 'İleri', yenile: 'Yenile', 'web/sade': 'Gizle', 'web/koyu': 'Koyulaştır', 'web/sessiz': 'Sessiz', yanmenu: 'Yan menü', 'web/ham': 'Tam yenile', bul: 'Bul', 'web/okuma': 'Okuma', 'web/pip': 'PiP', 'web/cihaz': 'Cihaz', cevir: 'Çevir', 'web/buyut': 'Yakınlaştır', 'web/kucult': 'Uzaklaştır', 'web/gercek': 'Gerçek',
   'web/yerimi': 'Yer imi', oku: 'Sonra oku', 'web/paylas': 'Gönder', 'web/kopya': 'Bağlantı', 'web/kaydet': 'Sayfa', 'web/resim': 'Resim', yazdir: 'PDF', qr: 'QR kodu', 'web/md': 'Markdown', disari: 'Dışarıda aç',
   terminal: 'Terminal', geriac: 'Geri aç', sagdaki: 'Sağı kapat', digerleri: 'Kalanı kapat',
   yeni: 'Yeni', 'web/gizli': 'Gizli', 'web/hepsi': 'Hepsini ekle', sayfa: 'Ayarlar', gelistirici: 'Geliştirici',
@@ -185,6 +186,7 @@ export function komutlarOf({ s, d, ayar, tema, temaYaz, sayfalar, calan, ekran }
   const site = cur?.kind === 'web' && !!cur.ref && cur.ref !== BASLA ? cur.ref : ''
   // Mac uygulamasındaki işler yalnız orada, sayfası açık bir sitede
   const yerliSite = !!site && masaustu
+  const pipli = cur && site && (videolu(cur) || (yerliSite && !calan)) ? cur : tumPanolar(s).find((p) => p.id === calan?.id && videolu(p))
   const siteler = l.filter((p) => p.kind === 'web' && p.ref && p.ref !== BASLA && !p.gizli)
   /** Hızlı erişim'deki anahtarı */
   const keyOf = (p?: Pane) => (!p ? '' : p.kind === 'web' ? (p.ref && p.ref !== BASLA ? 'web:' + p.ref : '') : p.kind === 'mac' ? 'mac:' + p.ref : p.kind === 'tool' || p.kind === 'proj' ? `kisa:${p.kind}:${p.ref}:${p.fm}` : '')
@@ -217,7 +219,7 @@ export function komutlarOf({ s, d, ayar, tema, temaYaz, sayfalar, calan, ekran }
     ...sayfalar,
     { id: 'kapat', grup: 'Pencere', n: 'Pencereyi kapat', i: 'x', dis: yok || cur.pin, go: () => d({ t: 'close', id }) },
     { id: 'yenile', grup: 'Pencere', n: 'Yenile', i: 'rotate-cw', dis: yok || !yenilenir(cur), go: () => cur && yenile(cur) },
-    { id: 'onceki', grup: 'Pencere', n: 'Önceki pencere', i: 'arrow-left', dis: !sol, kal: true, go: () => sol && d({ t: 'focus', id: sol.id }) },
+    { id: 'onceki', grup: 'Pencere', n: 'Önceki pencere', i: 'arrow-left', dis: !cur, kal: true, go: () => (sol ? d({ t: 'focus', id: sol.id }) : boslukYaz(true)) },
     { id: 'sonraki', grup: 'Pencere', n: 'Sonraki pencere', i: 'arrow-right', dis: !sag, kal: true, go: () => sag && d({ t: 'focus', id: sag.id }) },
     { id: 'boyut', grup: 'Pencere', n: 'Boyut', i: WI[cur?.w ?? 'h'], val: cur && WN[cur.w], dis: yok, kal: true, go: () => cur && d({ t: 'ws', id, w: sonraki(boylar(ayar), cur.w) }) },
     { id: 'buyut', grup: 'Pencere', n: 'Pencereyi büyüt', i: 'buyut', dis: yok || buyuk, kal: true, go: () => !buyuk && d({ t: 'buyut', id }) },
@@ -260,6 +262,8 @@ export function komutlarOf({ s, d, ayar, tema, temaYaz, sayfalar, calan, ekran }
     { id: 'ileri', grup: 'Pencere', n: 'İleri', i: 'chevron-right', dis: !cur || !ileriOlur(cur), kal: true, go: () => cur && ileriGit(cur, d) },
     { id: 'bul', grup: 'Pencere', n: 'Sayfada bul', i: 'search', dis: !cur || !bulunur(cur), ekran: cur?.kind !== 'mac', go: () => cur && (cur.kind === 'mac' ? macBul(cur) : ekran('bul')) },
     { id: 'web/okuma', grup: 'Tarayıcı', n: 'Okuma modu', i: 'okuma', dis: !cur || !okunur(cur), go: () => cur && okumaAc(cur, d) },
+    // öndekinin videosu, yoksa o an çalan
+    { id: 'web/pip', grup: 'Tarayıcı', n: 'Resim içinde resim', i: 'pip', dis: !pipli, kal: true, go: () => pipli && void pipAc(pipli) },
     // sayfanın içinde çalışırlar (src-tauri/src/web.rs); yenilenince sayfa eski hâline döner
     { id: 'web/sade', grup: 'Tarayıcı', n: 'Öğe gizle', i: 'eye-off', dis: !yerliSite, go: () => void webIs(id, 'sade') },
     { id: 'web/koyu', grup: 'Tarayıcı', n: 'Sayfayı koyulaştır', i: 'moon', dis: !yerliSite, kal: true, go: () => void webIs(id, 'koyu') },
@@ -340,7 +344,7 @@ export function komutlarOf({ s, d, ayar, tema, temaYaz, sayfalar, calan, ekran }
     { id: 'pen-dugme', grup: AYAR, n: 'Pencere düğmeleri', i: 'app-window', on: ayar.penDugme, dis: !ayriSatirMi(ayar), kal: true, go: () => kabukYaz({ penDugme: !ayar.penDugme }) },
     { id: 'islev-kutu', grup: AYAR, n: 'İkinci satırın kutusu', i: 'square', val: ISLEV_KUTU.find(([v]) => v === ayar.islevKutu)?.[1], dis: !ayriSatirMi(ayar), kal: true, go: () => kabukYaz({ islevKutu: sonraki(ISLEV_KUTU.map(([v]) => v), ayar.islevKutu) }) },
     { id: 'kisa-yazi', grup: AYAR, n: 'Kısayolların adını yaz', i: 'list', on: ayar.kisaYazi, dis: !ayar.kisa, kal: true, go: () => kabukYaz({ kisaYazi: !ayar.kisaYazi }) },
-    { id: 'baslangic', grup: 'Alanlar', n: 'Başlangıç düzenini aç', i: 'alanlar', go: () => d({ t: 'baslangic' }) },
+    { id: 'baslangic', grup: 'Alanlar', n: 'Başlangıç düzenini aç', i: 'alanlar', go: () => (kabukYaz({ alanTema: true }), d({ t: 'baslangic' })) },
     { id: 'baslangic-ac', grup: AYAR, n: 'Yeni sürümde başlangıç düzeni', i: 'alanlar', on: ayar.baslangic, kal: true, go: () => kabukYaz({ baslangic: !ayar.baslangic }) },
     { id: 'yeni-term', grup: AYAR, n: 'Yeni terminal düğmesi', i: 'terminal', on: ayar.yeniTerm, kal: true, go: () => kabukYaz({ yeniTerm: !ayar.yeniTerm }) },
     { id: 'ok-sira', grup: AYAR, n: 'Oklar pencereleri nasıl gezsin', i: 'arrow-right', val: OK_SIRA[ayar.okSira], kal: true, go: () => kabukYaz({ okSira: ayar.okSira === 'sira' ? 'sutun' : 'sira' }) },

@@ -1879,6 +1879,8 @@ test('medya: çalan duyulur, durdurulan on dakika düğmesini korur, en son baş
   const dur = { ...cal, caliyor: false }
   // köprü yazıyı bir kez daha tırnaklar; boş ve bozuk cevap yok sayılır
   assert.deepEqual(medyaOku(JSON.stringify(JSON.stringify({ c: true, ad: 'Şarkı', s: true }))), cal)
+  // görüntülü olanda küçük pencere düğmesi çıkar; ses dosyasında çıkmaz
+  assert.deepEqual([medyaOku('{"c":true,"g":true}')?.goruntu, medyaOku('{"c":true,"g":false}')?.goruntu], [true, undefined])
   assert.deepEqual([medyaOku('""'), medyaOku('{'), medyaOku(undefined), medyaOku('{"c":1}')], [null, null, null, null])
   // hiç çalmamış olan girmez
   const bos: Medya[] = []
@@ -2103,24 +2105,26 @@ test('Hızlı erişim açık olanı bulur: gezilen site, yönlendirilen adres, p
   assert.equal(acikOlan(k('https://youtube.com/'), { ...s, st: { ...s.st, panes: [] } }), undefined)
 })
 
-test('Başlangıç düzeni hep aynı pencereleri kurar, öteki alanlara dokunmaz, fazladan açılanı Kapatılanlar’a koyar', () => {
+test('Başlangıç düzeni Alan 1, 2, 3’ü kurar, kullanıcının alanına dokunmaz, fazladan açılanı Kapatılanlar’a koyar', () => {
   const ilk = init()
-  const eskiAlan = ilk.st.panes.map((p) => p.id)
+  const eskiPencere = ilk.st.panes.length
   const a = reduce(ilk, { t: 'baslangic' })
   const gor = (s: typeof a) => s.st.panes.map((p) => [p.kind, p.ref, p.w])
   assert.deepEqual(gor(a), BAS_DUZEN.map((x) => [x.kind, x.ref, x.w]))
-  assert.deepEqual([a.alan, a.alanlar.map((x) => x.id), a.st.act], [BASLANGIC_ALAN, [BASLANGIC_ALAN, 'a1'], a.st.panes[0].id])
-  assert.deepEqual(a.alanlar[1].st.panes.map((p) => p.id), eskiAlan)
-  // iki çift alt alta: Çeviri ile Duck.ai, iki terminal
+  assert.deepEqual([a.alan, a.alanlar.map((x) => x.ad), a.st.act], [BASLANGIC_ALAN, ['Alan 1', 'Alan 2', 'Alan 3'], a.st.panes[0].id])
+  // Alan 1'deki örnek pencereler kaybolmaz
+  assert.ok((a.kapali?.length ?? 0) > 0 && a.kapali!.length <= eskiPencere)
+  assert.ok(a.alanlar[1].st.panes.every((p) => p.w === 'n'))
+  // iki çift alt alta: Çeviri ile Duck.ai, terminal ile sözlük
   assert.deepEqual(a.st.bol?.map((b) => [a.st.panes.findIndex((p) => p.id === b.a), a.st.panes.findIndex((p) => p.id === b.b), b.yon]), [[1, 2, 'alt'], [4, 5, 'alt']])
   assert.ok(a.st.panes.filter((p) => p.kind === 'web').every((p) => p.durgun))
-  // site kendi adresine geçse de hazır sayılır; kullanıcının açtığı ayrı durur
+  // yeniden kurunca aynısı; eski ayrı "Başlangıç" alanı kalkar, kullanıcının alanı durur
+  const ek = { id: 'a99', ad: 'İş', st: a.alanlar[1].st }
   const b = reduce(reduce(a, { t: 'yerine', kind: 'web', ref: 'https://ornek.test/', yeni: true }), { t: 'baslangic' })
   assert.deepEqual(gor(b), gor(a))
-  assert.deepEqual(b.kapali?.map((p) => [p.ref, p.alani]), [['https://ornek.test/', BASLANGIC_ALAN]])
-  const c = baslangicKur({ ...b, st: { ...b.st } })
-  assert.equal(c.kapali?.length, 1)
-  assert.equal(new Set([...c.alanlar.flatMap((x) => x.st.panes), ...(c.kapali ?? [])].map((p) => p.id)).size, 7 + eskiAlan.length + 1)
+  assert.equal(b.kapali?.[0].ref, 'https://ornek.test/')
+  const c = baslangicKur({ ...b, st: { ...b.st }, alanlar: [{ id: 'a0', ad: 'Başlangıç', st: b.alanlar[0].st }, ...b.alanlar, ek] })
+  assert.deepEqual(c.alanlar.map((x) => x.ad), ['Alan 1', 'Alan 2', 'Alan 3', 'İş'])
 })
 
 test('Arka planlar: listede seçki durur, emekli olan yalnız seçiliyken; kendi arka planı denetlenir', () => {

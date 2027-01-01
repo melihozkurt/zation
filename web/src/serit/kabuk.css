@@ -1188,12 +1188,8 @@ iframe.bf[sandbox]{zoom:calc(1/var(--yk,1))}
 .kb-ses>input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.22)}
 .kb-ses>input:focus-visible{outline:0}
 .kb-ses>input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 30%,transparent)}
-/* Hızlı erişim: penceresi açık olanın ikonunun altında nokta (Dock gibi) */
-.kb-panel .kb-asat.acikta>.pr>.kb-ik{position:relative}
-.kb-panel .pi.acikta>.tl,.kb-panel .kb-asat.acikta>.pr>.kb-ik{overflow:visible}
-.kb-panel .pi.acikta>.tl::after,.kb-panel .kb-asat.acikta>.pr>.kb-ik::after{content:'';position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
-/* kutucukta nokta kutunun içinde durur: iki kutunun arasında kalırsa hangisinin olduğu anlaşılmaz */
-.kb-panel .pi.acikta>.tl::after{bottom:2px}
+/* Hızlı erişim: yalnız ikonlar; açık olanın altında nokta, arkasında zemin yoktur */
+.app .kbu [data-yer="genel"] :is(.pi>.tl,.pi.on>.tl,.kb-asat>.pr,.kb-asat>.pr>.kb-ik){background:none;box-shadow:none}
 
 /* TELEFONDA TEK SATIR: iki uçta birer düğme. Solda pencerenin işlevleri, sağda kısayollar; basınca çubuğun üstünde yana kayan satırda açılır */
 @media (max-width:760px){
@@ -1220,3 +1216,19 @@ html.windows .app.alt{--tut:28px}
 .kb-isik.win{left:auto;right:var(--g);padding:2px}
 .kb-isik.win button{width:44px;height:44px;border-radius:22px}
 .kb-isik.win button::before{display:none}
+/* küçük video (KucukVideo.tsx) */
+.kv{position:fixed;z-index:75;left:12px;bottom:120px;width:min(380px,calc(100vw - 24px));border-radius:16px;overflow:hidden;background:#111;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.18);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.kv.sag{left:auto;right:12px}
+.kv.tut{right:auto;bottom:auto;transition:none}
+.kv.tut iframe{pointer-events:none}
+.kv iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.kv-b{display:flex;align-items:center;height:44px;padding-left:14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.kv.tut .kv-b{cursor:grabbing}
+.kv-b span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.kv-b button,.kv-sekme{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:rgba(255,255,255,.75)}
+.kv-b button:hover,.kv-sekme:hover{color:#fff}
+.kv.sakli{transform:translateX(calc(-100% + 20px))}
+.kv.sag.sakli{transform:translateX(calc(100% - 20px))}
+.kv-sekme{position:absolute;inset:0;width:auto;height:auto;background:#111;justify-items:end;padding:0 7px}
+.kv.sag .kv-sekme{justify-items:start}
+@media (prefers-reduced-motion:reduce){.kv{transition:none}}

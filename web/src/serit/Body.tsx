@@ -1,4 +1,5 @@
 import { cihazSig, type Cihaz } from './cihaz.ts'
+import { GercekTerm } from './Terminal.tsx'
 import { cerceveYuklendi } from './gecmis.ts'
 // Pano gövdesi: türüne göre içerik. `mini` küçük resim içindir (genel bakış, küçültülmüş panolar): çerçeve yüklenmez, düğmeler çalışmaz.
 import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -69,7 +70,7 @@ export const Body = memo(function Body({ p, mini }: Props) {
     case 'sohbet':
       return <SohbetGovde p={p} mini={mini} />
     case 'term':
-      return <TermBody mini={mini} />
+      return masaustu && !mini ? <GercekTerm id={p.id} /> : <TermBody mini={mini} />
     case 'mac':
       return <MacBody p={p} mini={mini} />
     case 'ai':
@@ -309,7 +310,7 @@ function YerliWeb({ p, url }: { p: Pane; url: string }) {
   )
 }
 
-/** Terminal: şimdilik örnek. Mac uygulamasında gerçek kabuğa (pty) bağlanacak. */
+/** Tarayıcı önizlemesinde ve küçük resimde terminal örnektir; masaüstünde gerçeği çalışır (Terminal.tsx). */
 function TermBody({ mini }: { mini?: boolean }) {
   if (mini)
     return (
@@ -324,7 +325,7 @@ function TermBody({ mini }: { mini?: boolean }) {
       README.md  core  web{'\n'}
       <span className="tp">~/Zation</span> $ <span className="tk" />
       {'\n\n'}
-      <span className="tn">Örnek terminal. Gerçeği Mac uygulamasında gelecek.</span>
+      <span className="tn">Örnek terminal. Gerçeği Mac ve Windows uygulamasında çalışır.</span>
     </pre>
   )
 }

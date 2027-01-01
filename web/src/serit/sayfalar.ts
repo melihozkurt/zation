@@ -4,6 +4,7 @@ import { macKomut } from './macPencere.ts'
 import { BASLA, info, type Action, type Pane } from './model.ts'
 import { CIHAZLAR, siradakiCihaz } from './cihaz.ts'
 import { disariAc, kopyala, linkOf, okumaAc, yapistir, yenile } from './sayfa.ts'
+import { pipAc, videolu } from './medyaOlay.ts'
 import { yerimiAcKapa, yerimindeMi } from './yerimi.ts'
 
 /** kısayolları uygulama başına gizlemek için anahtar: siteler tek anahtar, uygulamalar kendi kimliğiyle */
@@ -28,6 +29,7 @@ export function sayfalarOf(cur: Pane | undefined, d: (a: Action) => void): Sayfa
     const u = cur.ref
     return [
       { id: 'okuma', n: 'Okuma modu', kn: 'Okuma', ic: 'book-open', on: !!cur.okuma, go: () => okumaAc(cur, d) },
+      ...(videolu(cur) ? [{ id: 'pip', n: 'Resim içinde resim', kn: 'PiP', ic: 'pip', on: false, go: () => void pipAc(cur) }] : []),
       { id: 'yerimi', n: yerimindeMi(u) ? 'Yer imlerinden çıkar' : 'Yer imlerine ekle', kn: 'Yer imi', ic: 'star', on: yerimindeMi(u), go: () => yerimiAcKapa(u, info(cur).n) },
       { id: 'kopya', n: 'Bağlantıyı kopyala', kn: 'Kopyala', ic: 'copy', on: false, go: () => void navigator.clipboard?.writeText(linkOf(cur)).catch(() => {}) },
       { id: 'paylas', n: 'Paylaş', ic: 'share', on: false, go: () => void (navigator.share ? navigator.share({ title: info(cur).n, url: u }).catch(() => {}) : navigator.clipboard?.writeText(u).catch(() => {})) },

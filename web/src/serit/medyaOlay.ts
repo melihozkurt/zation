@@ -2,7 +2,7 @@
 // tarayıcı önizlemesinde yalnız gömülü YouTube videosu dinlenir (öteki siteler çerçeveden denetlenmez).
 import { invoke } from '@tauri-apps/api/core'
 import { useSyncExternalStore } from 'react'
-import { MEDYA_SURE, SAR, YT_KOK, hazirIsle, sesSinir, medyaIsle, medyaOku, muzikOku, uygMu, ytOku, ytSaniye, type Medya, type MedyaHal, type MedyaIs, type MuzikUyg } from './medya.ts'
+import { MEDYA_SURE, SAR, YT_KOK, hazirIsle, sesSinir, medyaIsle, medyaOku, muzikOku, uygMu, ytOku, ytSaniye, ytGomme, type Medya, type MedyaHal, type MedyaIs, type MuzikUyg } from './medya.ts'
 import { soyle as bildir } from './ses.ts'
 import { acikSiteler, masaustu, webIs } from './yerli.ts'
 
@@ -40,14 +40,57 @@ export const useHazir = (): Medya[] => useSyncExternalStore(abone, () => hazir)
 
 const cerceve = new Map<string, { f: HTMLIFrameElement; hal: MedyaHal | null; /** kaçıncı saniyede */ sn: number }>()
 const soyle = (f: HTMLIFrameElement, x: object) => f.contentWindow?.postMessage(JSON.stringify(x), YT_KOK)
-/** Gömülü video yüklenince dinlemeye başlar */
-export function gommeBagla(id: string, f: HTMLIFrameElement): void {
+/** Gömülü video yüklenince dinlemeye başlar. Küçük pencereye çıkmışsa penceredeki değil o dinlenir */
+export function gommeBagla(id: string, f: HTMLIFrameElement, kucukten = false): void {
+  if (kucuk?.id === id && !kucukten) return
   cerceve.set(id, { f, hal: null, sn: 0 })
   soyle(f, { event: 'listening', id, channel: 'widget' })
 }
 export function medyaSil(id: string): void {
+  if (kucuk?.id === id) return
   cerceve.delete(id)
   isle(id, null)
+}
+
+// ---- RESİM İÇİNDE RESİM. Mac'te ve Windows'ta sistemin kendi küçük penceresi (web.rs PIP_JS); tarayıcı önizlemesinde
+// başka sitenin videosuna dokunulamadığı için YouTube videosu kaldığı yerden küçük bir kutuda açılır (KucukVideo.tsx)
+export type Kucuk = { id: string; src: string; ad: string }
+let kucuk: Kucuk | null = null
+const kucukYaz = (k: Kucuk | null) => {
+  kucuk = k
+  dinleyen.forEach((f) => f())
+}
+export const useKucuk = (): Kucuk | null => useSyncExternalStore(abone, () => kucuk)
+type Sayfali = { id: string; kind: string; ref?: string | null }
+/** Penceredeki video küçük pencereye çıkabilir mi (düğmesi görünsün mü). Kimliği boşsa soran düzenleme ekranıdır */
+export const videolu = (p: Sayfali): boolean => !p.id || (p.kind === 'web' && (masaustu ? !!hazir.find((m) => m.id === p.id)?.goruntu : !!p.ref && !!ytGomme(p.ref)))
+/** Kutuyu kapatır; video penceresi duruyorsa orada kaldığı yerden sürer */
+export function kucukKapat(): void {
+  const k = kucuk
+  if (!k) return
+  const c = cerceve.get(k.id)
+  const [sn, caliyor] = [c?.sn ?? 0, !!c?.hal?.caliyor]
+  kucukYaz(null)
+  cerceve.delete(k.id)
+  const f = document.querySelector<HTMLIFrameElement>(`.pane[data-id="${k.id}"] iframe`)
+  if (!f) return isle(k.id, null)
+  gommeBagla(k.id, f)
+  cerceve.get(k.id)!.sn = sn
+  soyle(f, { event: 'command', func: 'seekTo', args: [sn, true] })
+  soyle(f, { event: 'command', func: caliyor ? 'playVideo' : 'pauseVideo', args: [] })
+}
+export async function pipAc(p: Sayfali): Promise<void> {
+  if (masaustu) {
+    if (String(await webIs(p.id, 'pip')).includes('yok')) bildir('Bu sayfada video yok')
+    return
+  }
+  if (kucuk?.id === p.id) return kucukKapat()
+  const src = p.ref ? ytGomme(p.ref) : undefined
+  if (!src) return bildir('Önizlemede yalnız YouTube videosu çıkar')
+  kucukKapat()
+  const c = cerceve.get(p.id)
+  if (c) soyle(c.f, { event: 'command', func: 'pauseVideo', args: [] })
+  kucukYaz({ id: p.id, src: `${src}&autoplay=1&playsinline=1&start=${Math.floor(c?.sn ?? 0)}`, ad: c?.hal?.baslik || 'Video' })
 }
 
 const soran = new Set<string>()

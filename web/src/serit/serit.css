@@ -1424,3 +1424,16 @@ html.webkit .app.izgara .pane iframe{width:calc(100% / var(--gz));height:calc(10
 .bw-ic.cihaz{inset:50% auto auto 50%;overflow:hidden;border-radius:28px;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
 .bw.yerli.dar-telefon{width:min(100%,390px);margin:0 auto}
 .bw.yerli.dar-tablet{width:min(100%,820px);margin:0 auto}
+
+/* BOŞLUK (bosluk.ts): pencereler sağa kayıp çıkar, yalnız arka plan kalır. --bos: 0 → 1 */
+.app>.strip,.app>.kbu{transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s,visibility .45s}
+html.bos-yolda .app>.strip,html.bos-yolda .app>.kbu{transition:none}
+html.bos-yolda .app>.strip,.app.bosluk>.strip{transform:translateX(calc(var(--bos) * 105%))}
+html.bos-yolda .app>.kbu,.app.bosluk>.kbu{opacity:calc(1 - var(--bos))}
+.app.bosluk>.strip{visibility:hidden}
+.app.bosluk>.kbu{visibility:hidden;pointer-events:none}
+/* fare aşağıdayken çubuk geri belirir: buradan dönülür */
+html.bos-alt .app.bosluk>.kbu{visibility:visible;opacity:1}
+/* gerçek terminal (Terminal.tsx): xterm yuvayı doldurur */
+.term.term-gercek{padding:10px 6px 6px 12px;overflow:hidden;white-space:normal}
+.term-ic{height:100%}

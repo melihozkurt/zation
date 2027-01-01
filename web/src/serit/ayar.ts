@@ -2,7 +2,7 @@
 // Şeridin kendisi de saklanır: Zation kaldığı yerden, son açık alan ve sekmelerle açılır.
 import './ilkgorunum.ts'
 import { ayarOf, baslangicKur, geriYukle, init, sakla, type Ayar, type State } from './model.ts'
-import { kabukSimdi } from './kabuk.ts'
+import { kabukSimdi, kabukYaz } from './kabuk.ts'
 
 const KEY = 'zation-ayar'
 
@@ -68,9 +68,17 @@ export function durumAc(): State {
   } catch (e) {
     console.warn('kayıt okunamadı:', e)
   }
-  if (!s) return baslangicKur({ ...init(ay), alanlar: [], uid: 0 })
+  // başlangıç düzeninde her alanın kendi arka planı vardır
+  if (!s) {
+    kabukYaz({ alanTema: true })
+    return baslangicKur({ ...init(ay), alanlar: [], uid: 0 })
+  }
   const yeni = localStorage.getItem(DERLEME_KEY) !== __DERLEME__
-  return durgun(yeni && kabukSimdi().baslangic ? baslangicKur(s) : s)
+  if (yeni && kabukSimdi().baslangic) {
+    kabukYaz({ alanTema: true })
+    return durgun(baslangicKur(s))
+  }
+  return durgun(s)
 }
 export function durumSakla(s: State): void {
   try {

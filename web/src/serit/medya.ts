@@ -1,6 +1,6 @@
 // MEDYA: hangi pencerede ne çalıyor. Saf mantık; tarayıcıya dokunan yanı medyaOlay.ts'dedir.
 /** baslik: çalanın adı. sonraki: sitenin "sonraki"si var mı. an: en son ne zaman başladı ya da durdu */
-export type Medya = { id: string; caliyor: boolean; baslik: string; sonraki: boolean; /** sesi, 0–100; bilinmiyorsa yok */ ses?: number; an: number }
+export type Medya = { id: string; caliyor: boolean; baslik: string; sonraki: boolean; /** sesi, 0–100; bilinmiyorsa yok */ ses?: number; /** görüntüsü de var: küçük pencereye çıkabilir */ goruntu?: true; an: number }
 export type MedyaHal = Omit<Medya, 'id' | 'an'>
 /** geri, ileri: on saniye sarar */
 export type MedyaIs = 'oynat' | 'onceki' | 'sonraki' | 'geri' | 'ileri'
@@ -9,7 +9,7 @@ export const SAR = 10
 export const SES_ADIM = 10
 export const sesSinir = (n: number): number => Math.round(Math.max(0, Math.min(100, n)))
 const sesOku = (v: unknown): { ses?: number } => (typeof v === 'number' && Number.isFinite(v) ? { ses: sesSinir(v) } : {})
-const ayni = (a: MedyaHal, b: MedyaHal): boolean => a.baslik === b.baslik && a.sonraki === b.sonraki && a.ses === b.ses
+const ayni = (a: MedyaHal, b: MedyaHal): boolean => a.baslik === b.baslik && a.sonraki === b.sonraki && a.ses === b.ses && a.goruntu === b.goruntu
 /** durdurulan bu kadar daha düğmesini korur ki yeniden başlatılabilsin */
 export const MEDYA_SURE = 6e5
 
@@ -23,8 +23,8 @@ export function medyaOku(ham: unknown): MedyaHal | null {
     return null
   }
   if (!x || typeof x !== 'object') return null
-  const { c, ad, s, v } = x as Record<string, unknown>
-  return typeof c === 'boolean' ? { caliyor: c, baslik: typeof ad === 'string' ? ad.slice(0, 120) : '', sonraki: s === true, ...sesOku(v) } : null
+  const { c, ad, s, v, g } = x as Record<string, unknown>
+  return typeof c === 'boolean' ? { caliyor: c, baslik: typeof ad === 'string' ? ad.slice(0, 120) : '', sonraki: s === true, ...sesOku(v), ...(g === true && { goruntu: true as const }) } : null
 }
 
 /** Bir pencerenin yeni hâlini listeye işler. Hiç çalmamış olan girmez, süresi dolan düşer. Değişen yoksa aynı liste döner. */

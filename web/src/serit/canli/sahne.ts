@@ -11,6 +11,8 @@ export type Sahne = {
   ciz(c: C, i: number): void
   /** varsa sahne adım adım sökülür, yoksa solarak gider */
   sil?(c: C, i: number): void
+  /** adımın ekrandaki yeri: basılan yer sökülüp onarılsın */
+  merkez?(i: number): [number, number]
   /** biriken çizimin üstünde duran, her karede yeniden çizilen: şiş, mekik */
   ust?(c: C, i: number, t: number): void
   /** sürekli akan sahne: her karede bütün ekran */
@@ -109,6 +111,10 @@ const orgu =
             c.quadraticCurveTo(px + EN / 2 + yon * 6, py + BOY * 0.6, px + EN / 2 + yon * 1.6, py + BOY - 2)
           })
       },
+      merkez(i) {
+        const { px, py } = yer(i)
+        return [px + EN / 2, py + BOY / 2]
+      },
       sil(c, i) {
         const { px, py } = yer(i)
         c.fillStyle = zemin
@@ -120,13 +126,7 @@ const orgu =
         const sag = y % 2 ? -1 : 1
         const ux = px + EN / 2
         const uy = py + BOY / 2
-        const r = renk[desen(yer(i).x, y) - 1]
         const s = Math.sin(t * 9) * 0.09
-        // yumaktan gelen ip
-        iplik(c, r, 3.4, () => {
-          c.moveTo(ux, uy)
-          c.bezierCurveTo(ux + 60, uy + 70 + Math.sin(t * 2) * 14, w * 0.8, h - 10, w + 20, h - 60)
-        })
         for (const [a, uzak] of [[-2.25 + s, 0], [-0.85 - s, 6]] as const) {
           const bx = ux - sag * uzak
           iplik(c, '#b98a55', 6, () => {
@@ -203,6 +203,10 @@ const dokuma =
         })
         if ((x + y) % 2) cozgu(c, x, y)
       },
+      merkez(i) {
+        const { x, y } = yer(i)
+        return [x * K + K / 2, y * K + K / 2]
+      },
       sil(c, i) {
         const { x, y } = yer(i)
         bos(c, x, y)
@@ -212,10 +216,6 @@ const dokuma =
         const { x, y } = yer(i)
         const px = x * K + K / 2
         const py = y * K + K / 2
-        iplik(c, renkOf(x, y), 3, () => {
-          c.moveTo(px, py)
-          c.lineTo(y % 2 ? w + 10 : -10, py)
-        })
         // mekik
         c.fillStyle = '#caa06a'
         c.beginPath()
@@ -373,14 +373,14 @@ const halka: Kur = (w, h) => {
   }
 }
 
-export const SAHNELER: Record<CanliArka, { kur: Kur; duran?: boolean; /** dolma ve sökülme süresi, sn */ sure?: [number, number] }> = {
-  orgu: { kur: orgu(ORGULER), sure: [80, 28] },
-  dokuma: { kur: dokuma(DOKUMALAR), sure: [80, 28] },
-  akinti: { kur: akinti, sure: [60, 4] },
-  telkari: { kur: telkari, sure: [55, 4] },
+export const SAHNELER: Record<CanliArka, { kur: Kur; duran?: boolean; /** Yavaş hızda saniyedeki adım: ilmek, atkı, çizgi parçası ya da ip */ hiz?: number }> = {
+  orgu: { kur: orgu(ORGULER), hiz: 1.5 },
+  dokuma: { kur: dokuma(DOKUMALAR), hiz: 2.5 },
+  akinti: { kur: akinti, hiz: 700 },
+  telkari: { kur: telkari, hiz: 10 },
   kizil: { kur: kizil },
-  kazak: { kur: orgu(KAZAKLAR, 3), duran: true },
-  kilim: { kur: dokuma(KILIMLER), duran: true },
+  kazak: { kur: orgu(KAZAKLAR, 3), duran: true, hiz: 1.5 },
+  kilim: { kur: dokuma(KILIMLER), duran: true, hiz: 2.5 },
   halka: { kur: halka, duran: true },
 }
 export const canliMi = (v: string): v is CanliArka => Object.hasOwn(SAHNELER, v)

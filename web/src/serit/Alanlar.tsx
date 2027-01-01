@@ -1,7 +1,7 @@
 // ALANLAR VE KISIMLAR: menünün tek uzun sayfasının parçaları, hepsi aynı satır kalıbıyla, başlıksız. En üstte alanlar, altında bulunulan alanın pencereleri ve kısayolları,
 // onun altında öneriler ve kısımlar (listeler, projeler, işlevler). Kilitli alanın içi görünmez.
 import { Fragment, useState, type Dispatch, type HTMLAttributes, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
-import { genelAcKapa, genelSimdi, useArka, useMalzeme } from './durum.ts'
+import { genelAcKapa, genelSimdi, useArka, useMalzeme, useGenel } from './durum.ts'
 import { hedefAnahtar, paneHedef } from './tekrar.ts'
 import { Ico } from './Ico.tsx'
 import { kabukYaz, useKabuk } from './kabuk.ts'
@@ -312,11 +312,14 @@ export function Pencereler({ s, kom, kapat, yeni, yeniBas, devami }: { /** aynı
   const kutu = useKutu('sekme')
   const { yeni: nerede } = yerAyar(kb, 'sekme')
   const [adla, setAdla] = useKlasorAd(s)
+  // Hızlı erişim'de duran açık pencere aşağıda bir daha yazılmaz
+  const genel = useGenel()
+  const ustte = new Set(gorunur(kb, VAZGECILMEZ) ? kom.filter((k) => genel.length && k.id.startsWith('genel/')).flatMap((k) => acikOlan(k, s)?.id ?? []) : [])
   if (kilitliMi(s, s.alan)) return <Satir n="Kilidi aç" iko="lock" bas={() => (d({ t: 'kilitSor' }), kapat())} />
   if (!vis(s.st).length && !s.st.groups.length) return null
   // kutucukta çarpıya yer yoktur: ilk basış seçer, ikincisi kapatır, menü açık kalır. Yeni pencere de ötekiler gibi bir kutucuktur
   if (kutu) {
-    const tek = (p: Pane): Komut[] => kom.filter((k) => k.id.startsWith('sekme/') && k.pane === p.id).map((k) => ({ ...k, ekran: true, go: () => adsizBas(d, p, p.id === s.st.act) }))
+    const tek = (p: Pane): Komut[] => ustte.has(p.id) ? [] : kom.filter((k) => k.id.startsWith('sekme/') && k.pane === p.id).map((k) => ({ ...k, ekran: true, go: () => adsizBas(d, p, p.id === s.st.act) }))
     // klasör de bir kutucuktur; açıkken içindekiler altta kendi adıyla durur, toplanınca yalnız kutucuğu kalır
     const l = tabItems(s.st)
     const pencere = l.flatMap((x): Komut[] => (x.t === 'pane' ? tek(x.p) : [{ id: '~kls/' + x.g.id, grup: '', n: x.g.n, i: x.g.open ? 'folder-open' : 'folder', ekran: true, go: () => d({ t: 'gt', g: x.g.id }) }]))
@@ -359,7 +362,7 @@ export function Pencereler({ s, kom, kapat, yeni, yeniBas, devami }: { /** aynı
   return (
     <Gorunum id="sekme">
       {nerede === 'bas' && yeniSatir}
-      <SekmeListesi s={s} sec={kapat} yeniYok secisiz={yeni} dar={gor !== 'l'} />
+      <SekmeListesi s={s} gizle={ustte} sec={kapat} yeniYok secisiz={yeni} dar={gor !== 'l'} />
       {(nerede === 'son' || (nerede === 'yok' && duzen)) && yeniSatir}
       {nerede === 'yok' && !duzen && yeniTerm && <Satir n="Yeni terminal" iko="yeni" kom="terminal" bas={() => (d({ t: 'term' }), kapat())} />}
       {devami}

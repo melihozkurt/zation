@@ -1667,7 +1667,15 @@ Arka planlar listesinin başında sekiz yeni tema var; resim dosyası değil, ta
 - Hareketli: **Örgü** (ilmek ilmek örülür, bekler, sökülür, yeni desene geçer), **Dokuma** (mekikle kilim), **Akıntı** (mavi akan çizgiler), **İp sanatı**, **Kızıl dalga**.
 - Duran: **Kazak**, **Kilim**, **Halkalar** (açık zemin).
 - Sekme gizliyken çizim durur; sistemde "hareketi azalt" açıksa bitmiş hâli görünür. Saniyede en çok 30 kare.
-- Arka planlar sayfasında hareketli tema seçiliyken **hız** ayarı çıkar; örgü ve dokumada yapılış ile sökülüş ayrıdır. Hazır hız Yavaş (örgü ekranı yaklaşık 11 dakikada doldurur).
+- Arka planlar sayfasında hareketli tema seçiliyken **hız** ayarı çıkar; örgü ve dokumada yapılış ile sökülüş ayrıdır. Hız ekran boyundan bağımsızdır (saniyede kaç ilmek); hazır hız Yavaş, örgüde saniyede 1,5 ilmek.
+- **Boşluk:** en soldaki pencereden bir adım daha sola kaydırınca pencereler parmağı izleyip çekilir, yalnız arka plan kalır; bir tuş, geri kaydırmak ya da aşağıdaki çubuğun yeri geri getirir.
+- **Boşlukta fare:** gezdiği yer sökülür ve arkasından hemen örülür. Arka planlar'daki "Fare etkisi"yle hızlandırmaya çevrilir ya da kapatılır. Çubukta işlevlerin yanında "Arka plan" kısayolu durur.
+- **Alanlar:** başlangıç düzeninde üç alanın arka planı ayrıdır (Kazak, Kilim, Akıntı). Hızlı erişim'deki açık pencereler listede yinelenmez; ikonlarının altında nokta ve zemin yoktur. Fare aşağı gelince çubuk belirir; oraya basmak döndürür.
+- **20 saniye:** dokunulmazsa dolu örgü ve dokuma (Kazak ve Kilim de) sökülmeye başlar.
+- **Başlangıç düzeni:** yeni sürümde Alan 1, Alan 2 (yazışmalar, dar) ve Alan 3 kurulur.
+- **Telefon:** ikinci satır üstte; ok düğmeleri yok, çubuğu kaydırmak pencereden pencereye geçirir.
+- **Terminal:** Mac ve Windows uygulamasında gerçek kabuktur (xterm.js + portable-pty; `src-tauri/src/term.rs`). Tarayıcı önizlemesinde örnek kalır.
+- **Medya:** kısmın üstünde çalanın düğmeleri ve ses, altında pencereler.
 - Yeni sahne eklemek: `sahne.ts` içinde bir çizici, `SAHNELER`'e bir satır; adı `tema.ts` ve `durum.ts`'e, zemin rengi `canli.css`'e.
 
 ## Güncelleme: Başlangıç düzeni, telefonda tek satır, Arka planlar kısmı, Windows (2027-01-01)
@@ -1679,3 +1687,11 @@ Arka planlar listesinin başında sekiz yeni tema var; resim dosyası değil, ta
 - **Windows**: aynı koddan `tauri.windows.conf.json` ile derlenir. Pencere düğmeleri sağ üstte ve sağ altta, fare gelince belirir; ⌘ yerine Ctrl, alanlar Alt+1–9. Mac'ten çapraz derlenir, Windows'ta henüz denenmedi.
 - **Göndermek**: `web/gonder.sh` üç zip çıkarır (`gonderilecek/`).
 - Testler: 147 arayüz, 21 Rust.
+
+## Güncelleme: resim içinde resim (2027-01-01)
+
+- Sayfada video varsa ikinci satırda, Okuma'nın yanında **PiP** belirir (komut `web/pip`, aramada "pip"); kısayol verilebilir, başka penceredeyken çalan videoyu çıkarır.
+- **Uygulamada** sistemin kendi küçük penceresi açılır (`web.rs` `PIP_JS`): öteki uygulamaların üstünde durur, pencere gizlenince de sürer. Mac'te ekran kenarına itilince saklanır. Windows basış istediği için kod `basisli_calistir` ile çalışır; Windows'ta denenmedi.
+- **Videoya sağ tık** önce sistemin menüsünü açar, "Resim içinde resim" oradadır. Kendi menüsü olan sitede (YouTube) hemen ardından ikinci sağ tık onu açar.
+- **Tarayıcı önizlemesinde** yalnız YouTube videosu çıkar (`KucukVideo.tsx`): kaldığı yerden sürer, başlığından taşınır, kenara itilince yanda ince sekme olur, kapatınca penceresinde kaldığı yerden devam eder.
+- Medyanın görüntüsü olup olmadığı `Medya.goruntu`.

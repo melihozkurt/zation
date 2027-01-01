@@ -43,10 +43,12 @@ export const islevYeriOku = (x: { islevYeri?: unknown; islevKutu?: unknown; ustS
   return { islevYeri: eski && yer === 'ust' ? 'satir' : yer, islevKutu: eski && kutu === 'yok' ? 'grup' : kutu, ustSekme: UST_SEKME.find(([v]) => v === x.ustSekme)?.[0] ?? 'yok' }
 }
 type SatirAyar = { acik: boolean; alt: boolean; islevYeri: IslevYeri; alternatif: string }
+/** telefon boyu: ikinci satır hep ekranın üstündedir, altta çubuğun kendisi kalır */
+export const telefonMu = (): boolean => (globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia?.('(max-width: 760px)').matches === true
 /** işlevlerin kendi satırı var mı: yalnız çubuk alttayken vardır */
-export const ayriSatirMi = (kb: SatirAyar): boolean => kb.acik && kb.alt && kb.islevYeri !== 'alt' && !kb.alternatif
+export const ayriSatirMi = (kb: SatirAyar): boolean => kb.acik && kb.alt && (kb.islevYeri !== 'alt' || telefonMu()) && !kb.alternatif
 /** o satır ekranın üstünde mi */
-export const ustSatirMi = (kb: SatirAyar): boolean => ayriSatirMi(kb) && kb.islevYeri === 'ust'
+export const ustSatirMi = (kb: SatirAyar): boolean => ayriSatirMi(kb) && (kb.islevYeri === 'ust' || telefonMu())
 
 /** ikinci satırın solundaki pencere düğmeleri, sırasıyla; yalnız ikon. Yan menü yalnız uygulamanın yan menüsü varsa durur. Büyüt ve Küçült iki ayrı düğmedir: o an işe yaramayanı soluk durur, hiçbiri yerinden oynamaz */
 export const PEN_DUGME = ['yanmenu', 'boyut', 'buyut', 'kucult', 'sabitle', 'bol']

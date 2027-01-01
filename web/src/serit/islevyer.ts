@@ -32,7 +32,7 @@ export const ALTLAR: Record<string, [string, string, string[]][]> = {
     [SIRA_ALT, 'list', []],
   ],
   [WEB_KISIM]: [
-    ['Sayfa', 'okuma', ['web/okuma', 'web/cihaz', 'cevir', 'disari', 'web/sade', 'web/koyu', 'web/sessiz']],
+    ['Sayfa', 'okuma', ['web/okuma', 'web/pip', 'web/cihaz', 'cevir', 'disari', 'web/sade', 'web/koyu', 'web/sessiz']],
     ['İndir', 'download', ['web/kaydet', 'web/resim', 'yazdir']],
     ['Paylaş', 'share', ['web/paylas', 'web/kopya', 'qr', 'web/md']],
     ['Site', 'shield', ['sayfa', 'gelistirici', 'web/gizli', 'web/hepsi', 'yeni', 'web/ham']],

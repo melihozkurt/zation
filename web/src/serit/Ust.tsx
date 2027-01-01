@@ -602,7 +602,7 @@ function SekmeKart({ p, on, alanli, cls, satir }: { p: Pane; on: boolean; alanli
 
 /** Liste görünümü: bütün açık sekmeler alt alta. Solda sayfanın küçük görüntüsü, yanında ad ve bölüm, sağda ×.
  *  Sürükleyerek sıralanır; en altta yeni sekme. */
-export function SekmeListesi({ s, sec, yeniYok, secisiz, dar }: { /** ikili görünüm: yalnız ikon ve ad */ dar?: boolean; s: State; sec: () => void; /** menüde: yalnız satırlar, menünün kendi kalıbıyla */ yeniYok?: boolean; /** öndeki pencere kalın yazılmaz (Yeni pencere seçili) */ secisiz?: boolean }) {
+export function SekmeListesi({ s, sec, yeniYok, secisiz, dar, gizle }: { /** başka yerde duran pencereler: burada yazılmaz */ gizle?: Set<string>; /** ikili görünüm: yalnız ikon ve ad */ dar?: boolean; s: State; sec: () => void; /** menüde: yalnız satırlar, menünün kendi kalıbıyla */ yeniYok?: boolean; /** öndeki pencere kalın yazılmaz (Yeni pencere seçili) */ secisiz?: boolean }) {
   const { d } = useSerit()
   const { satir, cls } = useSirala()
   const panes = vis(s.st)
@@ -624,7 +624,7 @@ export function SekmeListesi({ s, sec, yeniYok, secisiz, dar }: { /** ikili gör
       </span>
     </button>
   )
-  const satirlar = panes.map((p, i) => <SekmeSatir key={p.id} p={p} sira={i + 1} on={!secisiz && p.id === s.st.act} cls={cls(p.id)} satir={satir(p.id)} sec={sec} sade={yeniYok} dar={dar} />)
+  const satirlar = panes.map((p, i) => gizle?.has(p.id) ? null : <SekmeSatir key={p.id} p={p} sira={i + 1} on={!secisiz && p.id === s.st.act} cls={cls(p.id)} satir={satir(p.id)} sec={sec} sade={yeniYok} dar={dar} />)
   if (yeniYok) return s.st.groups.length ? <KlasorluListe s={s} satirlar={satirlar} /> : satirlar
   return (
     <div className="lsi sl">

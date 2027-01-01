@@ -16,7 +16,7 @@ export const windows = masaustu && /Windows/.test(navigator.userAgent)
 if (windows) document.documentElement.classList.add('windows')
 
 /** Açıkken web görünümlerini gizleyen katmanlar: menüler, arama, sağ tık menüsü. */
-const ORTU = '.pop, .ctx, .lsy, .kb-pop'
+const ORTU = '.pop, .ctx, .lsy, .kb-pop, .app.bosluk, .bos-yolda'
 
 const acik = new Set<string>()
 /** görünümün son konumu; '' = gizli */
@@ -169,7 +169,7 @@ export function webTemizle(kalan: Set<string>): void {
 }
 
 /** Sitenin sayfasında bir iş yapar (web.rs: web_is) ve sonucunu döner: ara, okuma modu, yazdır. */
-export const webIs = (id: string, is: 'bul' | 'bul-ileri' | 'bul-geri' | 'okuma' | 'sade' | 'koyu' | 'sessiz' | 'medya' | 'yazdir' | 'gelistirici' | 'ham-yenile', deger = ''): Promise<string | void> =>
+export const webIs = (id: string, is: 'bul' | 'bul-ileri' | 'bul-geri' | 'okuma' | 'pip' | 'sade' | 'koyu' | 'sessiz' | 'medya' | 'yazdir' | 'gelistirici' | 'ham-yenile', deger = ''): Promise<string | void> =>
   masaustu && acik.has(id) ? invoke<string>('web_is', { id, is, deger }).catch(hata) : Promise.resolve()
 /** Adresi Mac'in varsayılan tarayıcısında açar. */
 export const disAc = (url: string): void => void (masaustu && invoke('dis_ac', { url }).catch(hata))

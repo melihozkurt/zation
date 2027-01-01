@@ -81,6 +81,7 @@ pub async fn web_ac(
     let kurucu = kurucu
         .incognito(gizli)
         .initialization_script(MEDYA_ON_JS)
+        .initialization_script(SAGTIK_JS)
         .on_page_load(move |_, yuk| match yuk.event() {
             PageLoadEvent::Started => yolla(&a1, &i1, "yukleniyor", yuk.url().to_string()),
             PageLoadEvent::Finished => yolla(&a1, &i1, "adres", yuk.url().to_string()),
@@ -297,6 +298,25 @@ const P=HTMLMediaElement.prototype,o=P.play;P.play=function(){m.s=this;if(m.v!=n
 addEventListener('play',e=>{if(e.target instanceof HTMLMediaElement){m.s=e.target;if(m.v!=null)m.s.volume=m.v}},true);
 const M=navigator.mediaSession;if(M&&M.setActionHandler){const f=M.setActionHandler.bind(M);M.setActionHandler=(a,g)=>{const r=f(a,g);m.h[a]=g;return r}}}catch(e){}})()"#;
 
+/// Videoya sağ tıklayınca önce sistemin menüsü açılır: "Resim içinde resim" oradadır. YouTube gibi siteler kendi menüsünü araya koyar;
+/// hemen ardından yapılan ikinci sağ tık onu açar.
+const SAGTIK_JS: &str = r#"(function(){try{let t=-1e9;addEventListener('contextmenu',e=>{if(!(e.target instanceof HTMLVideoElement))return;
+if(e.timeStamp-t<4000){t=-1e9;return}t=e.timeStamp;e.stopImmediatePropagation()},true)}catch(e){}})()"#;
+
+/// Resim içinde resim: çalan, yoksa görünen en büyük videoyu sistemin küçük penceresine çıkarır; çıkmışsa geri alır. Duran video başlar.
+/// Tarayıcı basış isterse (Windows) sayfaya yapılan ilk tıkta çıkar.
+pub const PIP_JS: &str = r#"(function(){try{const w=window,m=w.zationMedya||{},P='picture-in-picture',l=[...document.querySelectorAll('video')],
+o=document.pictureInPictureElement||l.find(x=>x.webkitPresentationMode===P);
+if(o){if(o.webkitSetPresentationMode)o.webkitSetPresentationMode('inline');else document.exitPictureInPicture().catch(()=>{});return 'kapandi'}
+const a=x=>{const r=x.getBoundingClientRect();return r.width*r.height},g=l.filter(x=>x.readyState&&x.videoWidth),
+c=(g.includes(m.s)&&!m.s.paused&&m.s)||g.sort((x,y)=>(!y.paused-!x.paused)||a(y)-a(x))[0];
+if(!c)return 'yok';
+c.disablePictureInPicture=false;c.removeAttribute('disablepictureinpicture');w.zationDurgun=false;
+if(c.paused){const p=c.play();if(p)p.catch(()=>{})}
+if(c.webkitSetPresentationMode)c.webkitSetPresentationMode(P);
+else c.requestPictureInPicture().catch(()=>addEventListener('click',()=>c.requestPictureInPicture().catch(()=>{}),{capture:true,once:true}));
+return 'acildi'}catch(e){return 'yok'}})()"#;
+
 /// Açılışta gelen pencere: video ve ses, sayfaya dokunulana ya da Medya'dan başlatılana kadar başlamaz. Sessiz dönen süs videoları sürer.
 pub const DURGUN_JS: &str = r#"(function(){try{const w=window,K='zationDurgun',S='zation-dokundu';if(w[K]!==undefined)return;
 try{if(sessionStorage.getItem(S)){w[K]=false;return}}catch(e){}
@@ -320,7 +340,7 @@ else if(is==='geri'||is==='ileri')c.currentTime=Math.max(0,c.currentTime+(is==='
 else if(is==='sonraki'&&h.nexttrack)h.nexttrack({action:'nexttrack'})
 else if(is.startsWith('ses:')){m.v=Math.max(0,Math.min(1,+is.slice(4)/100||0));c.volume=m.v}}catch(e){}
 const d=navigator.mediaSession&&navigator.mediaSession.metadata;
-return JSON.stringify({c:!c.paused&&!c.ended,ad:(d&&d.title)||document.title,s:!!h.nexttrack,v:Math.round(c.volume*100)})}catch(e){return ''}})"#;
+return JSON.stringify({c:!c.paused&&!c.ended,ad:(d&&d.title)||document.title,s:!!h.nexttrack,v:Math.round(c.volume*100),g:c instanceof HTMLVideoElement&&c.videoWidth>0})}catch(e){return ''}})"#;
 
 fn is_js(is: &str, deger: &str) -> Option<String> {
     let q = serde_json::to_string(deger).ok()?;
@@ -329,6 +349,7 @@ fn is_js(is: &str, deger: &str) -> Option<String> {
         "bul-ileri" => Some(format!("{BUL_JS}({q},false,false)")),
         "bul-geri" => Some(format!("{BUL_JS}({q},true,false)")),
         "okuma" => Some(OKUMA_JS.to_string()),
+        "pip" => Some(PIP_JS.to_string()),
         "sade" => Some(SADE_JS.to_string()),
         "koyu" => Some(KOYU_JS.to_string()),
         "sessiz" => Some(SESSIZ_JS.to_string()),
@@ -366,16 +387,44 @@ pub fn web_is(app: AppHandle, id: String, is: String, deger: String) -> Result<S
     }
     let js = is_js(&is, &deger).ok_or("bilinmeyen iş")?;
     let (yolla, al) = std::sync::mpsc::channel();
-    v.eval_with_callback(js, move |s| {
-        let _ = yolla.send(s);
-    })
-    .map_err(|e| e.to_string())?;
+    // Windows'un motoru küçük pencereyi yalnız kullanıcının basışıyla açar: basış bizim düğmemizdedir, sayfaya öyle bildirilir
+    #[cfg(target_os = "windows")]
+    let basisli = is == "pip";
+    #[cfg(not(target_os = "windows"))]
+    let basisli = false;
+    if basisli {
+        #[cfg(target_os = "windows")]
+        v.with_webview(move |w| basisli_calistir(&w, &js, yolla)).map_err(|e| e.to_string())?;
+    } else {
+        v.eval_with_callback(js, move |s| {
+            let _ = yolla.send(s);
+        })
+        .map_err(|e| e.to_string())?;
+    }
     let s = al.recv_timeout(std::time::Duration::from_secs(3)).map_err(|_| "sayfa yanıt vermedi".to_string())?;
     // medya iki saniyede bir sorulur: günlüğe yazılmaz
     if is != "medya" {
         log::info!("web {id} {is}: {s}");
     }
     Ok(s)
+}
+
+/// Kodu, kullanıcı sayfaya basmış gibi çalıştırır ve döndürdüğü yazıyı yollar.
+#[cfg(target_os = "windows")]
+fn basisli_calistir(w: &tauri::webview::PlatformWebview, js: &str, yolla: std::sync::mpsc::Sender<String>) {
+    use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
+    use windows::core::HSTRING;
+    let istek = serde_json::json!({ "expression": js, "userGesture": true, "returnByValue": true }).to_string();
+    let bitti = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |_, y: String| {
+        let d = serde_json::from_str::<serde_json::Value>(&y).ok().and_then(|x| x["result"]["value"].as_str().map(str::to_string));
+        let _ = yolla.send(d.unwrap_or_default());
+        Ok(())
+    }));
+    unsafe {
+        if let Ok(c) = w.controller().CoreWebView2() {
+            let _ = c.CallDevToolsProtocolMethod(&HSTRING::from("Runtime.evaluate"), &HSTRING::from(istek), &bitti);
+        }
+    }
 }
 
 /// Adresi Mac'in varsayılan tarayıcısında açar. Yalnız http ve https.

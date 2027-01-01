@@ -7,7 +7,7 @@ type Tur = 'nesne' | 'dizi' | 'yazi'
 const KAYIT: Record<string, Tur> = {
   'zation-ayar': 'nesne', 'zation-kabuk': 'nesne', 'zation-cubuk': 'nesne', 'zation-etiket': 'nesne', 'zation-tuslar': 'nesne', 'zation-bolum': 'nesne', 'zation-firma': 'nesne', 'zation-izin': 'nesne',
   'zation-genel': 'dizi', 'zation-yerimi': 'dizi', 'zation-katli': 'dizi', 'zation-cubuk-ekli': 'dizi', 'zation-arkalar': 'dizi', 'zation-profil': 'dizi',
-  'zation-arka': 'yazi', 'zation-arka-hiz': 'yazi', 'zation-arka-sokum': 'yazi', 'zation-malzeme': 'yazi', 'zation-yan': 'yazi', 'zation-kisa-gizli': 'yazi', 'zation-tam': 'yazi', 'zation-sayfa-gor': 'yazi',
+  'zation-arka': 'yazi', 'zation-arka-hiz': 'yazi', 'zation-arka-sokum': 'yazi', 'zation-arka-fare': 'yazi', 'zation-malzeme': 'yazi', 'zation-yan': 'yazi', 'zation-kisa-gizli': 'yazi', 'zation-tam': 'yazi', 'zation-sayfa-gor': 'yazi',
 }
 /** geri yüklemeden önceki hâl: "Önceki ayarlara dön" */
 const ONCEKI = 'zation-yedek-once'

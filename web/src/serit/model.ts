@@ -474,32 +474,56 @@ export const BASLANGIC: { kind: Kind; ref: string | null; w: W; alt?: true }[] =
   { kind: 'web', ref: 'https://duck.ai', w: 'n', alt: true },
   { kind: 'web', ref: 'https://orendanet.com', w: 'v' },
   { kind: 'term', ref: null, w: 'h' },
-  { kind: 'term', ref: null, w: 'h', alt: true },
+  // terminalin altında sözlük, "terminal" aranmış
+  { kind: 'web', ref: 'https://sozluk.gov.tr/kelime/terminal', w: 'h', alt: true },
   // Medya'da denemek için: durur, başlatılınca çalar
-  { kind: 'web', ref: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', w: 'h' },
+  { kind: 'web', ref: 'https://www.youtube.com/watch?v=K-lrHzqUSFg', w: 'h' }, // Levent Pekcan söyleşisi
 ]
-export const BASLANGIC_ALAN = 'a0'
+/** yazışmalar: hepsi dar, yan yana */
+const dar = (ref: string) => ({ kind: 'web' as const, ref, w: 'n' as const })
+/** üç alanın üç ayrı arka planı */
+const koyuTema = (arka: 'kazak' | 'kilim' | 'akinti'): Tema => ({ arka, malzeme: 'cam', mod: 'dark' })
+export const BASLANGIC_ALANLAR: { id: string; ad: string; l: typeof BASLANGIC; tema: Tema }[] = [
+  { id: 'a1', ad: 'Alan 1', l: BASLANGIC, tema: koyuTema('kazak') },
+  { id: 'b2', ad: 'Alan 2', tema: koyuTema('kilim'), l: ['https://web.whatsapp.com', 'https://web.telegram.org', 'https://messages.google.com', 'https://discord.com/app'].map(dar) },
+  { id: 'b3', ad: 'Alan 3', tema: koyuTema('akinti'), l: ['https://tr.wikipedia.org', 'https://www.openstreetmap.org', 'https://github.com'].map((ref) => ({ kind: 'web' as const, ref, w: 'h' as const })) },
+]
+export const BASLANGIC_ALAN = BASLANGIC_ALANLAR[0].id
+/** eski sürümlerin ayrı "Başlangıç" alanı: artık yok, Alan 1 onun yerindedir */
+const ESKI_ALAN = 'a0'
 const yalinAdres = (u: string | null | undefined): string => (u ?? '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '')
-/** Başlangıç alanını hazır hâline getirir ve ona geçer. Öteki alanlara dokunmaz; içinde kullanıcının açtığı başka pencereler varsa Kapatılanlar'a gider, oradan geri gelir. Verilen taslağı değiştirir */
+/** Alan 1, 2 ve 3'ü hazır hâline getirir, Alan 1'e geçer. Kullanıcının kendi açtığı alanlara, gizli ve kilitli olanlara dokunmaz; bu üçünde açılmış başka pencereler Kapatılanlar'a gider, oradan geri gelir. Verilen taslağı değiştirir */
 export function baslangicKur(s: State, simdi = Date.now()): State {
-  const eski = s.alanlar.find((x) => x.id === BASLANGIC_ALAN)
-  const hazir = (p: Pane) => BASLANGIC.some((x) => x.kind === p.kind && (x.ref === p.ref || (p.kind === 'web' && (x.ref?.includes('?') ? x.ref === p.ref : [p.ref, p.kok].some((u) => yalinAdres(u) === yalinAdres(x.ref))))))
-  const giden = eski && !eski.gizli && !eski.kilitli ? eski.st.panes.filter((p) => !p.gizli && p.ref !== BASLA && !hazir(p)) : []
-  if (giden.length) s.kapali = tazeKapali([...giden.map((p) => ({ ...p, pin: false, kapandi: simdi, alani: BASLANGIC_ALAN })), ...(s.kapali ?? [])], s.ay.kapaliGun, simdi)
-  const st = bosSerit()
-  for (const x of BASLANGIC) {
-    const p: Pane = { ...newPane(++s.uid, x.kind, x.ref, s.firm), w: x.w, ...(x.kind === 'web' && { durgun: true as const }), ...(eski?.gizli && x.kind === 'web' && { gizli: true }) }
-    const on = st.panes.at(-1)
-    if (x.alt && on) st.bol = [...(st.bol ?? []), { a: on.id, b: p.id, yon: 'alt', o: 0.5 }]
-    st.panes.push(p)
+  const korunur = (a?: Alan) => !!a && (!!a.gizli || !!a.kilitli)
+  const giden: Pane[] = []
+  const ayikla = (a: Alan | undefined, l: typeof BASLANGIC, alani: string) => {
+    const hazir = (p: Pane) => l.some((x) => x.kind === p.kind && (x.ref === p.ref || (p.kind === 'web' && (x.ref?.includes('?') ? x.ref === p.ref : [p.ref, p.kok].some((u) => yalinAdres(u) === yalinAdres(x.ref))))))
+    for (const p of a?.st.panes ?? []) if (!p.gizli && p.ref !== BASLA && !hazir(p)) giden.push({ ...p, pin: false, kapandi: simdi, alani })
   }
-  st.act = st.panes[0].id
-  norm(st)
-  const yeni: Alan = { ...(eski ?? { id: BASLANGIC_ALAN, ad: 'Başlangıç' }), st }
-  s.alanlar = eski ? s.alanlar.map((x) => (x === eski ? yeni : x)) : [yeni, ...s.alanlar]
-  s.alan = yeni.id
-  s.st = st
-  s.go = { id: st.act!, n: s.tick }
+  const ayri = s.alanlar.find((x) => x.id === ESKI_ALAN && !korunur(x))
+  ayikla(ayri, BASLANGIC, BASLANGIC_ALAN)
+  const kalan = s.alanlar.filter((x) => x !== ayri)
+  const uc = BASLANGIC_ALANLAR.map((t, i) => {
+    const eski = kalan.find((x) => x.id === t.id) ?? (i ? kalan.find((x) => x.ad === t.ad && !korunur(x)) : undefined)
+    if (korunur(eski)) return eski!
+    ayikla(eski, t.l, eski?.id ?? t.id)
+    const st = bosSerit()
+    for (const x of t.l) {
+      const p: Pane = { ...newPane(++s.uid, x.kind, x.ref, s.firm), w: x.w, ...(x.kind === 'web' && { durgun: true as const }) }
+      const on = st.panes.at(-1)
+      if (x.alt && on) st.bol = [...(st.bol ?? []), { a: on.id, b: p.id, yon: 'alt', o: 0.5 }]
+      st.panes.push(p)
+    }
+    st.act = st.panes[0].id
+    norm(st)
+    return { ...(eski ?? { id: t.id, ad: t.ad }), tema: eski?.tema ?? t.tema, st } as Alan
+  })
+  if (giden.length) s.kapali = tazeKapali([...giden, ...(s.kapali ?? [])], s.ay.kapaliGun, simdi)
+  const yerine = new Set(uc.map((x) => x.id))
+  s.alanlar = [...uc, ...kalan.filter((x) => !yerine.has(x.id))]
+  s.alan = uc[0].id
+  s.st = uc[0].st
+  s.go = s.st.act ? { id: s.st.act, n: s.tick } : null
   return s
 }
 

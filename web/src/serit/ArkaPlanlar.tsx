@@ -1,7 +1,7 @@
 // ARKA PLANLAR: kabuğun arka planı burada seçilir, yenisi burada yapılır. Hazır olanlar ve kullanıcınınkiler tek listede; kendininkilerin üç noktasında Düzenle ve Sil.
 import { useRef, useState } from 'react'
 import { SAHNELER, canliMi } from './canli/sahne.ts'
-import { HIZLAR, hizYaz, useHiz } from './canli/hiz.ts'
+import { ETKILER, HIZLAR, etkiYaz, hizYaz, useEtki, useHiz } from './canli/hiz.ts'
 import { arkaYaz, useArka } from './durum.ts'
 import { Ico } from './Ico.tsx'
 import { fotodan, kendiId, kendiSimdi, kendiYaz, useKendiArka } from './kendiarka.ts'
@@ -23,9 +23,10 @@ export function ArkaPlanlar({ kom }: { kom: Komut[] }) {
   const genel = useArka()
   const yapHiz = useHiz('yap')
   const sokHiz = useHiz('sok')
+  const etki = useEtki()
   const secili = l.find((k) => k.secili)
   const arka = (secili && STILLER[+secili.id.slice(5)]?.arka) || genel
-  const sahne = canliMi(arka) && !SAHNELER[arka].duran ? arka : null
+  const sahne = canliMi(arka) && SAHNELER[arka].hiz ? arka : null
   const ekle = (x: KendiArka) => {
     if (!kendiYaz([...kendiSimdi(), x])) return setNot('Yer kalmadı: önce eklediğin fotoğraflardan birini sil')
     setNot('')
@@ -76,8 +77,9 @@ export function ArkaPlanlar({ kom }: { kom: Komut[] }) {
       )}
       {sahne && (
         <>
-          <Sec i="eye" n={sahne === 'orgu' ? 'Örme hızı' : sahne === 'dokuma' ? 'Dokuma hızı' : 'Hareket hızı'} v={yapHiz} l={HIZLAR} yaz={(v) => hizYaz('yap', v)} />
-          {(sahne === 'orgu' || sahne === 'dokuma') && <Sec i="undo-2" n="Sökme hızı" v={sokHiz} l={HIZLAR} yaz={(v) => hizYaz('sok', v)} />}
+          <Sec i="eye" n={sahne === 'orgu' || sahne === 'kazak' ? 'Örme hızı' : sahne === 'dokuma' || sahne === 'kilim' ? 'Dokuma hızı' : 'Hareket hızı'} v={yapHiz} l={HIZLAR} yaz={(v) => hizYaz('yap', v)} />
+          {['orgu', 'kazak', 'dokuma', 'kilim'].includes(sahne) && <Sec i="undo-2" n="Sökme hızı" v={sokHiz} l={HIZLAR} yaz={(v) => hizYaz('sok', v)} />}
+          <Sec i="eye" n="Fare etkisi" v={etki} l={ETKILER} yaz={etkiYaz} />
           <div className="kb-cizgi" />
         </>
       )}
