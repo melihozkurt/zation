@@ -1,0 +1,1222 @@
+/* KABUK: yeni üst çubuk. Ölçüler: düğme 44, yığın 48 (iç boşluk 2), ikon 20, yazı 17; yığınlar arası 8, kenar 16.
+   Üç sütun: sol ve sağ eşit, ortadaki ada ekranın tam ortasında. Cam yalnız denetimlerde. */
+.kbu{position:relative;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,420px) minmax(0,1fr);align-items:center;column-gap:8px;padding:8px 16px 0;min-width:0}
+.kb-yan{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.kb-yigin{flex:none;display:flex;align-items:center;height:48px;padding:2px;border-radius:24px;max-width:100%;overflow:hidden}
+.kb-d{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:22px;color:var(--mut)}
+.kb-d:hover:not(:disabled){background:var(--hov);color:var(--ink)}
+.kb-d.on{background:var(--ink);color:var(--bg)}
+.kb-d:disabled{opacity:.3;cursor:default}
+.kb-say{font-size:17px;font-weight:500;line-height:22px}
+
+/* ada: sabit genişlik (sekmeden sekmeye oynamaz); ad tam ortada, iki yanı eşit */
+.kb-orta{display:flex;align-items:center;width:100%;height:48px;padding:2px;border-radius:24px;}
+.kb-orta.on{box-shadow:var(--cam-golge),0 0 0 2px var(--ink)}
+/* iki yan eşit (üç düğmelik yer): ad tam ortada kalır ve aradaki bütün yeri doldurur, tıklaması kolay */
+/* tek parça: yenile · ad · kapat. Solunda uygulama düğmesi, sağında liste düğmesi: ad adanın ortasında kalır */
+.kb-parca{flex:1;min-width:0;display:flex;align-items:center;height:40px;margin:0 4px;border-radius:20px}
+.kb-parca .kb-ad{height:40px;padding:0 4px;border-radius:20px}
+.kb-parca .kb-d{height:40px;width:40px;border-radius:20px}
+.kb-son{flex:none;display:flex;align-items:center}
+.kb-yer{width:44px}
+.kb-ad{flex:1;min-width:0;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:17px;font-weight:600;line-height:22px;color:var(--ink)}
+.kb-ad:hover{background:var(--hov)}
+.kb-ad svg{flex:none}
+.kb-ad .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-ad .n.bos{color:var(--mut);font-weight:500}
+.kb-ara{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--mut)}
+.kb-girdi{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink)}
+.kb-girdi::placeholder{color:var(--mut)}
+
+/* açılanlar */
+.kb-pop{position:absolute;top:64px;border-radius:26px;padding:4px;z-index:60;max-height:calc(calc(100vh/var(--yk,1)) - 84px);overflow:auto;animation:kbAc .16s ease-out}
+@keyframes kbAc{from{opacity:0;transform:translateY(-6px)}}
+/* kutu ada ile aynı genişlikte (480): ada açılırken büyümez, panel hemen altından aşağı açılır */
+.kbu .pr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:22px;font-size:17px;font-weight:500;color:var(--ink);text-align:left}
+.kbu .pr:hover:not(:disabled),.kbu .pr.sel{background:var(--hov)}
+.kbu .pr:disabled{opacity:.35;cursor:default}
+.kbu .pr>svg{flex:none;color:var(--mut)}
+.kbu .pr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbu .pr .s{flex:none;font-size:15px;color:var(--mut)}
+.kb-bas{padding:12px 12px 4px;font-size:13px;font-weight:600;color:var(--mut)}
+
+/* parçalı seçim */
+/* seçim satırı: listedeki satırlarla aynı dil. Seçili koyu yazı ve yumuşak zemin, ötekiler soluk */
+.kb-seg{display:flex;gap:2px;margin:4px}
+.kb-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:20px;font-size:15px;font-weight:500;color:var(--mut)}
+.kb-seg button:hover{color:var(--ink)}
+.kb-seg button.on{background:var(--soft);color:var(--ink);font-weight:600}
+
+/* Sekmeler */
+
+/* Kutu */
+.kb-liste{padding-bottom:4px}
+.kbu .pks{padding:0 4px}
+.kbu .bbas{padding:12px 8px 4px}
+
+/* hiçbir şey açık değilken */
+
+/* kabukta şerit: üstte çubukla arasında biraz yer */
+.app.kabuk .lsy{display:none}
+@media (max-width:760px){
+  .kbu{grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;padding:8px 8px 0}
+  .kb-orta{width:auto}
+  .kb-pop{left:8px!important;right:8px;width:auto!important}
+}
+@media (prefers-reduced-motion:reduce){.kb-pop{animation:none}}
+
+/* Şerit görünümünde çubuk şeridin üstünde yüzer (eski çubuk gibi): boş yerlerinden şeride tıklanır */
+@media (min-width:601px){
+  .app.serit .kbu{grid-row:1;grid-column:1;align-self:start;pointer-events:none}
+  .app.serit .kbu>*{pointer-events:auto}
+  .app.serit .kbu>.kb-yan{pointer-events:none}
+  .app.serit .kbu>.kb-yan>*{pointer-events:auto}
+}
+/* telefon: çubuk altta, açılanlar yukarı doğru */
+@media (max-width:600px){
+  .kbu{order:2;padding:0 8px 8px}
+  .kb-pop{top:auto;bottom:64px;max-height:calc(calc(100vh/var(--yk,1)) - 84px)}
+}
+/* yazı taşıyan açılanlar: cam ama okunur */
+.kb-pop.cam{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+/* kabukta boyut, sabitle ve böl yalnız Pencere paletinde: sekmenin üstündeki etikette tekrar etmez */
+.app.kabuk .etk .etk-yon,.app.kabuk .etk .etk-boy{display:none}
+/* yenile ve kapat: fare parçanın içine girince (ya da klavyeyle içine girince) görünür; dokunmatikte hep görünür */
+.kb-orta .kb-fare{opacity:0;transition:opacity .15s}
+.kb-parca:hover .kb-fare,.kb-parca:focus-within .kb-fare{opacity:1}
+.kb-parca:hover .kb-fare:disabled{opacity:.3}
+@media (hover:none){.kb-orta .kb-fare{opacity:1}}
+
+/* kutu açıkken sayfanın kısayolları gizlenir: kutuya yer kalsın */
+/* kutu açılınca yazı alanının kendi mavi çerçevesi çıkmaz: adanın çerçevesi yeter */
+.kb-girdi:focus,.kb-girdi:focus-visible{outline:0;box-shadow:none}
+.kb-orta.on{box-shadow:var(--cam-golge),0 0 0 1.5px var(--ink)}
+/* menünün en üstünde arama */
+.kb-mara{display:flex;align-items:center;gap:12px;height:44px;margin-bottom:4px;padding:0 12px;border-radius:22px;background:var(--soft);color:var(--mut)}
+.kb-mara input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink)}
+.kb-mara input::placeholder{color:var(--mut)}
+/* menü satırı ve sonunda "çubuğa ekle" düğmesi */
+/* Düzenle'de satırın sonundaki tik kutusu */
+.kb-tik{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--bg)}
+.kb-tik.on{background:var(--ink);box-shadow:none}
+/* eski tam sayfa menüsü kabuğun açılanının içinde: kendi çerçevesi ve yeri yok */
+.kb-eski .pop{position:static;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;animation:none}
+/* palet: tek kalıp. Seçimli satır = menü satırıyla aynı ölçü (44), sağda küçük parçalı seçim */
+.kb-seg.kucuk{flex:none;margin:0;border-radius:18px}
+.kb-seg.kucuk button{flex:none;height:32px;min-width:50px;padding:0 10px;border-radius:16px;font-size:15px}
+.kb-eski .psep{margin:4px 0}
+/* boş kalan grup (aramada hiçbir satırı eşleşmeyen) çizgi ve boşluk bırakmaz */
+/* palette yerinde açılan ayar bölümü */
+/* her bölüm başlığı, katlanan da düz yazı da, aynı boyda */
+.kb-panel .kb-bas{display:flex;align-items:center;min-height:40px;padding:0 12px}
+/* kutuda kısayolların başlığı: yer seçimi, görünüm, düzenle */
+/* genel kısayollar: proje logoları ve uygulama ikonları kutuyu doldurur */
+.bgiz.kapali{opacity:.45}
+/* Mac uygulamasının yuvası: pencere tam üstüne oturur; altında yer tutucu */
+.mac-yuva{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--mut);font-size:15px}
+.mac-yuva b{font-size:20px;color:var(--ink)}
+.mac-one{height:44px;padding:0 18px;border-radius:22px;background:var(--soft);color:var(--ink);font-size:17px;font-weight:500}
+
+/* kutu açıkken sekme denetimleri de gizlenir; dar pencerede yalnız Pencere düğmesi kalır */
+
+/* Alanlar listesi: satırın düğmeleri fareyle ya da klavyeyle gelir */
+.kb-asat{position:relative;display:flex;align-items:center}
+.kb-asat .pr{flex:1;min-width:0}
+.kb-asat.on .pr{font-weight:600}
+.kb-aekle{display:none;align-items:center}
+.kb-asat:hover .kb-aekle,.kb-asat:focus-within .kb-aekle{display:flex}
+.kb-asat:has(.kb-aekle):is(:hover,:focus-within) .pr .s{display:none}
+@media (hover:none){.kb-aekle{display:flex}}
+.kb-aekle .kb-d{width:36px}
+
+/* dışarıdan sürüklenen pencere şeridin üstünde: bırakılabilecek yer belli olur */
+body.mac-birak .app::after{content:"İçeri bırak";position:fixed;z-index:70;inset:64px 10px 10px;display:grid;place-items:center;border:2.5px dashed var(--ink);border-radius:26px;background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font-size:28px;font-weight:700;opacity:1;pointer-events:none}
+
+/* yuva saydamdır, yerini yalnız kenarlığı gösterir: uygulama gelip giderken altta arka plan görünür, beyaz parlama olmaz */
+.mac-yuva{position:relative;overflow:hidden}
+.mac-yuva.resimli{padding:0}
+.mac-resim{position:absolute;max-width:none;border-radius:12px;pointer-events:none;user-select:none}
+/* listenin başındaki "Yeni sekme" ile ilk sekme arasındaki çizgi ötekilerle aynı */
+/* soldaki kısayollar Mac'in pencere düğmelerine değmesin */
+.app:not(.alt) .kbu.masa .kb-yan:first-of-type{padding-left:76px}
+
+.app .pane:has(.mac-yuva),.app .pane:has(.mac-yuva) .pb{background:transparent}
+/* Yuvanın kenarlığı içeridedir ve koyudur; uygulama oturunca kalkar: uygulamanın kendi kenarıyla üst üste binmesin */
+.app .pane:has(.mac-yuva){border-color:transparent;box-shadow:none}
+.mac-yuva::after{content:"";position:absolute;inset:6px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--ink) 20%,transparent);pointer-events:none}
+.mac-yuva[data-delik]::after{display:none}
+/* kaydırırken uygulamanın yerini alan ikon ve ad yumuşakça gelir */
+.mac-yuva>*{opacity:var(--gor,1)}
+.mac-yuva:not([data-delik])>*{animation:yuvaGel .18s ease-out}
+@keyframes yuvaGel{from{opacity:0;transform:scale(.94)}}
+/* Boylar: Küçük üçte bir · Orta yarı · Geniş dörtte üç · En geniş şeridin tamamı (kenar payıyla) */
+.app.kabuk.serit :is(.pane,.bolme).wv{width:max(360px,calc((var(--vw) - 28px) * .74))}
+.app.kabuk.serit :is(.pane,.bolme).wf{width:max(360px,calc(var(--vw) - 40px))}
+/* Yan yana tam sığarlar: iki Orta, üç Küçük, dört En küçük (kenarda 20, arada 28) */
+@media (min-width:601px){
+.app.kabuk.serit :is(.pane,.bolme).wm{width:max(240px,calc((var(--vw) - 124px) / 4))}
+.app.kabuk.serit :is(.pane,.bolme).wn{width:max(300px,calc((var(--vw) - 96px) / 3))}
+.app.kabuk.serit :is(.pane,.bolme).wh{width:max(340px,calc((var(--vw) - 68px) / 2))}
+}
+/* büyütülen yarı kutuyu doldurur */
+.bolme.tek-a>:not(:first-child):not(.rzp),.bolme.tek-b>:not(.pane:nth-child(3)):not(.rzp){display:none}
+.app .strip .bolme:is(.tek-a,.tek-b)>.pane.pane{flex-grow:1}
+/* bölmede hangi yarının önde olduğu belli olsun */
+.app.kabuk.serit .bolme:not(.tek-a,.tek-b)>.pane.act{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 34%,transparent)}
+/* menüler basılan düğmeden büyür (iOS gibi): önce küçük ve saydam, hafif yaylanarak yerine oturur */
+.kb-pop{left:var(--sol);top:var(--py);transform-origin:var(--px) 22px;animation:kbYay .3s cubic-bezier(.2,1.25,.35,1)}
+@keyframes kbYay{from{opacity:0;transform:scale(.3)}40%{opacity:1}}
+
+/* Gece, Kuzey ışıkları, Uzay, Kor: koyu zemin, yavaş süzülen üç ışık; Kor'da yıldız yoktur. Açık renk modunda da koyudur. */
+.app.arka-gece{--g0:#07080d;--g1:rgba(64,84,214,.42);--g2:rgba(18,140,140,.30);--g3:rgba(120,60,190,.26)}
+.app.arka-kuzey{--g0:#04100f;--g1:rgba(20,190,130,.40);--g2:rgba(30,110,200,.34);--g3:rgba(130,220,120,.24)}
+.app.arka-uzay{--g0:#0b0614;--g1:rgba(140,50,200,.42);--g2:rgba(214,60,140,.28);--g3:rgba(60,90,230,.30)}
+.app.arka-kor{--g0:#120807;--g1:rgba(214,72,36,.40);--g2:rgba(150,26,50,.36);--g3:rgba(240,150,50,.22)}
+.app:is(.arka-gece,.arka-kuzey,.arka-uzay,.arka-kor)>.zemin{background:var(--g0)}
+.app:is(.arka-gece,.arka-kuzey,.arka-uzay,.arka-kor)>.zemin::before{inset:-30%;
+  background:
+    radial-gradient(34% 40% at 22% 24%,var(--g1),transparent 70%),
+    radial-gradient(38% 34% at 78% 70%,var(--g2),transparent 72%),
+    radial-gradient(26% 30% at 66% 18%,var(--g3),transparent 70%),var(--g0);
+  filter:blur(46px);animation:geceSuz 70s ease-in-out infinite alternate}
+.app:is(.arka-gece,.arka-kuzey,.arka-uzay)>.zemin::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1px 1px at 40px 60px,#fff,transparent),radial-gradient(1px 1px at 190px 130px,rgba(255,255,255,.8),transparent),radial-gradient(1.4px 1.4px at 110px 220px,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 260px 40px,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 300px 260px,rgba(255,255,255,.7),transparent);
+  background-size:340px 300px}
+@keyframes geceSuz{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(4%,3%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.app:is(.arka-gece,.arka-kuzey,.arka-uzay,.arka-kor)>.zemin::before,.kb-pop,.mac-yuva>*{animation:none!important}}
+.arka-o.arka-gece .arka-ornek{background:radial-gradient(50% 60% at 25% 30%,rgba(64,84,214,.7),transparent 70%),radial-gradient(50% 55% at 78% 72%,rgba(18,140,140,.55),transparent 70%),#07080d}
+.app:is(.arka-gece,.arka-kuzey,.arka-uzay,.arka-kor) :is(.mac-yuva,.mac-yuva b){color:#f5f5f7}
+
+/* Her şey adanın iki yanında toplanır: ada tam ortada, geri/ileri hemen solunda, görünüm·sekmeler·alanlar hemen sağında.
+   Sayısı değişebilen gruplar (sayfanın kısayolları, sekme denetimleri) dışarı doğru uzar, içeridekileri itmez. */
+.kb-yan.sag{justify-content:flex-start}
+/* çubuk altta */
+.app.kabuk.alt{grid-template-rows:minmax(0,1fr) auto}
+.app.alt .kbu{order:2;padding:0 var(--g) var(--g)}
+.app.alt .kb-pop{top:auto;bottom:var(--py);max-height:calc(calc(100vh/var(--yk,1)) - 60px);transform-origin:var(--px) calc(100% - 22px)}
+/* kabuğun pencere düğmeleri: çubukla aynı yığın, fare gelince belirir */
+.kb-isik{position:absolute;left:var(--g);bottom:var(--g);display:flex;height:48px;padding:2px 8px;border-radius:24px;opacity:0;transition:opacity .15s}
+.kb-isik:hover,.kb-isik:focus-within{opacity:1}
+.kb-isik button{display:grid;place-items:center;width:28px;height:44px}
+.kb-isik button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--r)}
+.kb-isik button:active::before{filter:brightness(.8)}
+.kb-isik .kapat{--r:#ff5f57}.kb-isik .kucult{--r:#febc2e}.kb-isik .buyut{--r:#28c840}
+.kb-tut{position:absolute;top:0;left:0;right:0;height:var(--tut);z-index:40}
+/* Tek boşluk (--g): pencerenin kenarı ile sekme, sekme ile çubuk, çubuk ile kenar arası hep aynı.
+   Köşeler eş merkezli: pencerenin köşesi = sekmenin köşesi (16) + boşluk (20) */
+.app.alt{--g:20px;--tut:var(--g)}
+@media (min-width:601px){
+  .app.alt.serit{grid-template-rows:minmax(0,1fr)}
+  .app.alt.serit .kbu{align-self:end}
+  /* uygulama pencerelerinin gölgesi çubuğa ve komşu sekmeye düşmesin: her yanda geniş pay */
+  .app.alt.serit .strip{gap:28px;padding-top:var(--tut);padding-bottom:calc(2*var(--g) + var(--cb-h,44px) + 4px + var(--iki,0px))}
+  .app.alt.serit .pane{border-radius:16px}
+  .app.alt.serit .pb{border-radius:15px}
+  .app.alt.serit .pane{box-shadow:none}
+  .app.alt.izgara .strip{padding-top:calc(var(--tut) + 10px);gap:40px 22px}
+  .app.alt.tam .strip{padding-top:var(--tut);padding-bottom:24px}
+}
+.app.alt .lsy{top:var(--tut)}
+body.mac-birak .app.alt::after{inset:var(--tut) var(--g) calc(2*var(--g) + var(--cb-h,44px) + 4px + var(--iki,0px))}
+
+/* ikon: çizgi kalınlığı her boyda aynı görünür (Ico çizimi ölçekler, kalınlığı geri hesaplar) */
+/* çizgi ekrandaki kalınlığıyla verilir: ikon CSS ile büyütülünce kalınlaşmaz, yanındaki yazıyla denk durur */
+.ik *{stroke-width:var(--kl);vector-effect:non-scaling-stroke}
+/* dar pencere: adada yer yazıya kalsın */
+
+/* Mac: pencere saydam, boyayan yalnız zemin katmanı ve sekmeler. Uygulamanın durduğu yer zeminden kesilir:
+   menü açılıp kabuk öne geçince de uygulama o delikten görünür. */
+html.saydam .zemin{border-radius:36px}
+html.saydam.dolu .zemin{border-radius:0}
+html.saydam,html.saydam body,html.saydam #root,html.saydam .app{background:transparent}
+.mac-yuva[data-delik]>*{visibility:hidden}
+
+/* uygulamanın kendi ikonu simgelerin yerine geçer */
+.pano-iko{flex:none;display:block;object-fit:contain}
+
+/* kutuda açık olanlar: başlığın yanında görünüm düğmesi; satırdaki simge kutusu hep aynı genişlikte */
+/* komut listesi: satırın kısayolu ve en altta o satırla yapılabilecekler */
+.kb-tus{flex:none;min-width:24px;padding:0 6px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:13px;line-height:22px;text-align:center;color:var(--mut)}
+.kb-tus.bekler{background:var(--ink);color:var(--bg);box-shadow:none}
+/* PANEL: boyu sabit. Çubuğa en yakında bölümlerin ikonları; üstünde başlık, arama, yan yana kayan bölümler. */
+/* panelin içinde tek aralık (4): satırlar, arama, bölümler ve sayfa arasında aynı; her satır kenardan aynı yerde başlar */
+.kb-panel{width:min(400px,calc(calc(100vw/var(--yk,1)) - 16px));display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.kb-panel>*{flex:none}
+/* sağ üstte küçük ikonlar, yan yana; solu boş */
+
+.kb-listeler{min-height:100%}
+/* ikonu olmayan grubun oku adının hemen yanında */
+.kb-panel:focus{outline:0}
+/* arama: öteki satırlar gibi durur, üstüne gelince ve yazarken renklenir */
+.kb-bulunan{max-height:min(520px,calc(calc(100vh/var(--yk,1)) - 270px));overflow:auto;overscroll-behavior:contain}
+.kb-tutamak{width:36px;cursor:grab;touch-action:none}
+.kb-asat.tutulu{border-radius:22px;background:var(--soft)}
+/* KATLAR: tek liste görünür; içine girince yerine içi sağdan kayarak gelir */
+.kb-kolonlar{flex:1!important;min-height:0;overflow:hidden}
+.kb-kolon-ic{display:flex;height:100%;transform:translateX(calc(var(--kay)*-100%));transition:transform .26s cubic-bezier(.3,.8,.3,1)}
+.kb-sy{flex:0 0 100%;min-width:0;height:100%;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){.kb-kolon-ic{transition:none}}
+.kb-sy-ic{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+.kb-sy-ic .kb-seg{margin:0 0 4px}
+.kb-panel .pks{padding:0}
+
+/* sayfada bul: kaç sonuç */
+.kb-bsay{flex:none;padding:0 4px;color:var(--mut);font-size:15px}
+::highlight(bul-on){background-color:#ff9f0a;color:#000}
+/* şu an çalışmayan komut: soluk, seçilebilir (kısayolu verilir) */
+.kb-panel .pr[aria-disabled=true]>:not(.kb-tuslar){opacity:.4}
+
+/* panelin gövdesi: başlık · arama · bölüm. Boy sabit: bölüm değişince panel oynamaz */
+.kb-on{flex:1!important;min-height:0;display:flex;flex-direction:column;gap:4px}
+.kb-on>*{flex:none}
+.kb-on>:is(.kb-kolonlar,.kb-bulunan){flex:1;min-height:0;max-height:none}
+
+.kb-geri{display:flex;align-items:center;gap:4px;height:44px;margin-left:-8px;padding:0 12px 0 4px;border-radius:22px;color:var(--ink)}
+
+.kb-islem button{display:flex;align-items:center;gap:6px;height:36px;padding:0 8px;border-radius:18px;font-size:15px;color:var(--mut);white-space:nowrap}
+.kb-islem{display:flex}
+:is(.kb-geri,.kb-islem button):hover:not(:disabled){background:var(--hov);color:var(--ink)}
+.kb-islem button:disabled{opacity:.4}
+/* bölümler: seçili olan koyu, ötekiler soluk */
+
+/* klavyeyle gezerken: fareyle üstünde durmakla aynı görünüm */
+/* sekme satırları öteki listelerle aynı: çizgisiz, yuvarlak, aynı yazı */
+/* panel farenin altında açılınca, fare oynayana kadar hiçbir ikon yanmaz; altındaki çubuk düğmesi de */
+
+.kb-d[aria-expanded=true],.kb-d[aria-expanded=true]:hover{background:none}
+.kb-islem button{padding:0 6px;font-size:13px}
+.kb-islem .kb-tus{min-width:0;padding:0 5px}
+
+/* TEK MENÜ: açıkken ortadaki ad sola kayar, yazı alanı olur; menü adanın üstünde, onunla aynı genişlikte ve sıkı */
+
+@keyframes kbSola{from{transform:translateX(24%);opacity:.3}}
+.kbu .kb-sabit{width:var(--en);animation:kbUst .16s ease-out}
+@keyframes kbUst{from{opacity:0;transform:translateY(8px)}}
+.kb-sabit{height:calc(min(560px,calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px))}
+
+.kb-sabit .pr{height:max(calc(20px + 2*var(--g-ic,12px)),calc(var(--mn-ik,20px) + 8px));min-height:0;font-size:17px;line-height:22px}
+.kb-sabit .kb-sec{height:auto;min-height:44px}
+.kb-sabit .kb-bas{font-size:13px}
+@media (prefers-reduced-motion:reduce){.kbu .kb-sabit{animation:none}}
+
+.kb-sabit .kb-asat>.kb-d{width:36px;height:36px;border-radius:18px}
+.kb-panel .pi.on{color:var(--ink)}
+.kb-panel .pi.on .tl{box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* kısayol verilirken: menünün üstünde, listeyi itmeden */
+.kb-on{position:relative}
+.kb-kayit{position:absolute;inset:0 0 auto;z-index:4;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;border-radius:22px;font-size:15px;color:var(--mut)}
+.kb-kayit.cam{background:var(--bg)}
+.kb-kayit b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+.kb-kayit .n{flex:1;white-space:nowrap}
+.kb-kayit>.kb-tus{margin-right:8px;color:var(--ink)}
+.kb-kayit button{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:16px;font-size:13px;color:var(--mut)}
+.kb-kayit button:hover{background:var(--hov);color:var(--ink)}
+.kb-panel .kb-bas{min-height:32px;font-weight:500}
+/* dar ekran: yazarken yazı alanı bütün çubuğu alır, oklar o sırada çekilir */
+/* başlığın sağı: işlemler, Genişlet / Daralt, Düzenle */
+.kb-ipucu{padding-left:6px;font-size:13px;color:var(--mut);white-space:nowrap}
+.kb-islem button.on{background:var(--ink);color:var(--bg)}
+.kb-islem button.on:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.kb-tus.yok{box-shadow:none;opacity:.6}
+.kb-panel .pr[aria-current] .n{font-weight:600}
+.kb-islem button{padding:0 10px}
+.kb-islem{gap:2px}
+/* alanın adını düzenlerken satır yerini korur */
+.kb-panel .kb-asat>.kb-mara{flex:1;min-width:0;height:44px;margin:0}
+.kb-panel .kb-asat{align-items:center}
+.kb-panel .kb-sil:not(:disabled){color:#e5484d}
+
+/* alanın ayarları: ad satırının altında, aynı hizada */
+.kb-alanduz{margin-bottom:8px}
+/* ad satırı tek parça: içindeki alan ve düğme ayrıca yanmaz, satır da yanmaz */
+.kb-sabit .kb-alanduz>.kb-asat:hover{background:none}
+.kb-secenek{display:flex;flex-wrap:wrap;gap:2px;padding:2px 6px}
+.kb-secenek .kb-d{width:36px;height:36px;border-radius:18px;color:var(--mut)}
+.kb-secenek .kb-d:hover{color:var(--ink)}
+.kb-secenek .kb-d.on{background:var(--ink);color:var(--bg)}
+.kb-renk{display:grid;place-items:center;width:36px;height:36px;border-radius:18px}
+.kb-renk i{width:24px;height:24px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);background:#fff}
+.kb-renk .m-dark{background-color:#232323}
+.kb-renk .m-sepia{background-color:#faf4e4}
+.kb-renk .r-akis{background-image:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--acc) 60%,transparent),transparent 75%)}
+.kb-renk .r-safak{background-image:radial-gradient(circle at 25% 30%,rgba(255,138,101,.8),transparent 70%),radial-gradient(circle at 80% 70%,rgba(186,104,200,.6),transparent 70%)}
+.kb-renk :is(.r-gece,.r-kuzey,.r-uzay,.r-kor){background-color:#0b0a10}
+.kb-renk .r-kuzey{background-image:radial-gradient(circle at 25% 30%,rgba(20,190,130,.9),transparent 72%),radial-gradient(circle at 80% 75%,rgba(30,110,200,.8),transparent 70%)}
+.kb-renk .r-uzay{background-image:radial-gradient(circle at 25% 30%,rgba(140,50,200,.95),transparent 72%),radial-gradient(circle at 80% 75%,rgba(214,60,140,.8),transparent 70%)}
+.kb-renk .r-kor{background-image:radial-gradient(circle at 25% 30%,rgba(224,82,36,.95),transparent 72%),radial-gradient(circle at 80% 75%,rgba(160,26,50,.85),transparent 70%)}
+.kb-renk .r-aksam{background-image:radial-gradient(circle at 25% 25%,rgba(255,150,70,.85),transparent 70%),radial-gradient(circle at 80% 75%,rgba(226,80,140,.75),transparent 70%)}
+.kb-renk .r-lavanta{background-image:radial-gradient(circle at 25% 30%,rgba(140,110,240,.75),transparent 70%),radial-gradient(circle at 80% 75%,rgba(110,170,255,.65),transparent 70%)}
+.kb-renk .r-kum{background-image:radial-gradient(circle at 25% 30%,rgba(214,160,90,.75),transparent 70%),radial-gradient(circle at 80% 75%,rgba(230,200,140,.8),transparent 70%)}
+.kb-renk .r-gece{background-image:radial-gradient(circle at 25% 30%,rgba(64,84,214,.9),transparent 75%)}
+.kb-renk .r-deniz{background-image:radial-gradient(circle at 25% 30%,rgba(0,150,199,.8),transparent 70%),radial-gradient(circle at 80% 75%,rgba(72,219,190,.7),transparent 70%)}
+.kb-renk .r-orman{background-image:radial-gradient(circle at 25% 30%,rgba(56,142,60,.85),transparent 72%),radial-gradient(circle at 80% 75%,rgba(174,190,70,.6),transparent 70%)}
+.kb-renk .r-gul{background-image:radial-gradient(circle at 25% 30%,rgba(244,114,150,.75),transparent 70%),radial-gradient(circle at 80% 75%,rgba(255,190,130,.7),transparent 70%)}
+.kb-renk .r-genel{background:none;box-shadow:none;border:1.5px dashed var(--mut)}
+.kb-renk.on{box-shadow:inset 0 0 0 2px var(--ink)}
+/* kilitli alan: şeridin yerinde */
+.kilit{grid-row:1;grid-column:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;color:var(--ink)}
+.kilit b{font-size:20px;font-weight:600}
+.kilit button{height:44px;padding:0 20px;border-radius:22px;font-size:17px;font-weight:500;color:var(--ink)}
+.kilit span[role=status]{min-height:22px;font-size:15px;color:var(--mut)}
+.app:has(>.kilit) .kb-bos{display:none}
+.kb-sy .pr{scroll-margin-top:44px}
+.kb-panel .kb-tus:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kb-kayit button.kb-tus{height:24px;padding:0 6px;gap:3px;border-radius:7px}
+/* menünün bütün satırları aynı hizada: ikon 12-30, yazı 42'den başlar (komut, pencere, site, uygulama) */
+/* menünün kenar boşluğu her yanda aynı (8): satırların köşesi (18) panelin köşesiyle (26) eş merkezli */
+.kbu .kb-sabit{padding:8px}
+.kb-sabit .kb-asat:has(>.pr:hover){border-radius:21px}
+/* satır düzeni: ikon · ad · (artı, kısayollar) · değer · anahtar ya da ok. Düzenle'de de aynı yerde durur */
+.kb-tuslar{flex:none;display:flex;align-items:center;gap:4px}
+.kb-liste.duzen .sw{opacity:.4}
+.kb-sabit .pr{gap:var(--g-aralik,10px)}
+.kb-sabit .ik[width='18']{width:20px;height:20px}
+.kb-sabit .kb-liste .pr .s{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* projenin bölümü içindeki ekran: ikonsuz, adı üsttekiyle aynı hizada, soluk */
+/* alanın işareti: kendi arka planı, üstünde ikonu */
+.kb-alanr{flex:none;width:28px;height:28px}
+.kb-alanr i{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;color:#1c1c1e}
+.kb-alanr i.m-dark{color:#fff}
+.kb-not{margin:0;padding:8px 12px;font-size:13px;line-height:18px;color:var(--mut)}
+
+/* ===== ÖLÇÜLER. İkon 20, yazı 17, değer 15, küçük yazı 13: her yerde aynı.
+   Yalnız satırın boyu değişir: çubukta 44, menüde 42, pencerelerin içinde 36.
+   Köşe hep boyun yarısı (44 → 22, 36 → 18); kart 18. Seçili olan koyu yazı, üstüne gelinen yumuşak zemin. */
+.kb-parca,.kb-parca .kb-ad,.kb-parca .kb-d{height:44px;border-radius:22px}
+.kb-parca{margin:0}
+.kb-parca .kb-d{width:44px}
+.kb-ad .kb-say{flex:none;font-size:15px;font-weight:500;color:var(--mut)}
+.kb-d[aria-expanded=true]{color:var(--ink)}
+.kb-sabit .pr{border-radius:22px}
+
+.kb-sabit .kb-asat{border-radius:21px}
+/* satır ve yanındaki düğmeler tek parça gibi yanar */
+.kb-sabit .kb-asat:hover{background:var(--hov)}
+.kb-sabit .kb-asat>.pr:hover{background:none}
+.kb-sabit .kb-asat .kb-d{width:36px;height:36px;border-radius:18px}
+.kb-sabit .kb-asat.mnz{opacity:.55}
+.kb-sabit .kb-asat.tutulan{opacity:.4}
+.kb-sabit .kb-asat.dr-ust{box-shadow:inset 0 2px 0 var(--ink)}
+.kb-sabit .kb-asat.dr-alt{box-shadow:inset 0 -2px 0 var(--ink)}
+.kb-ik{flex:none;display:grid;place-items:center;place-content:center;width:20px;height:20px;color:var(--mut)}
+.kb-asat.on .kb-ik{color:var(--ink)}
+.kb-ik :is(img,.pano-iko){width:20px;height:20px;object-fit:contain}
+.kb-asat.ic .n{color:var(--mut)}
+.kb-asat.ic:hover .n{color:var(--ink)}
+.kb-sabit .pr .s{font-size:15px}
+.kb-sabit .kb-islem button{height:36px;border-radius:18px;padding:0 10px;font-size:13px}
+/* bölümün ikonu satırın sağ ucunda, satırla birlikte yanar; açık olduğu içinden bellidir. Fareyle gelen düğmeler hemen solunda */
+.kb-ok{flex:none;display:grid;place-items:center;align-self:stretch;width:36px;margin-right:-12px;color:var(--mut)}
+.kb-asat:hover .kb-ok{color:var(--ink)}
+/* bölümlerin arası yalnız çizgi; ucundaki görünüm düğmesi fareyle gelir */
+.kb-cizgi{position:relative;height:calc(var(--g-ara,12px) + 1px)}
+.kb-cizgi::before{content:"";position:absolute;left:12px;right:12px;top:calc(var(--g-ara,12px)/2);height:1px;background:var(--line)}
+.kb-cizgi:is(.ilk,.bos)::before{display:none}
+.kb-cizgi.ilk{height:4px}
+.kb-cizgi .kb-d{position:absolute;z-index:2;right:4px;top:50%;width:32px;height:24px;margin-top:-12px;border-radius:12px;background:var(--bg);opacity:0}
+.kb-cizgi.ilk .kb-d{top:0;margin-top:0}
+section:is(:hover,:focus-within)>.kb-cizgi .kb-d{opacity:1}
+@media (hover:none){.kb-cizgi .kb-d{opacity:.45;background:none}}
+/* Düzenle'de çizgiye basınca: adı (boşsa yalnız çizgi) · tutamak · sil. Basılana kadar çizgi yer tutmaz, hiçbir şey kaymaz */
+.kb-sy [role=button]:is(.kb-cizgi,.kb-bas){cursor:pointer}
+.kb-sy [role=button].kb-cizgi:hover::before{background:var(--ink)}
+.kb-panel .kb-tutamak{color:var(--mut)}
+/* projeler yan yana; çoksa yana kayar */
+/* dörtlü görünüm: ikon, altında adı; zeminsiz. Açık ya da seçili olan koyu */
+/* İKON BOYU TEKTİR (--mn-ik, Ortak boyut): görünümlerin dışında kalan satırlarda ve menünün üst satırında da listedekiyle aynıdır. Satır sonundaki ok, anahtar ve tutamak 20 kalır */
+.kbu .kb-panel .kb-ik{width:var(--mn-alan,var(--mn-ik));height:var(--mn-ik)}
+.kbu .kb-panel .kb-ik>:is(svg,img,.pano-iko,.uyg-ik,.kb-alanr),.kbu .kb-panel .kb-ik>.kb-alanr i,.kb-panel :is(.pr,.kb-mara)>svg:first-child{width:var(--mn-ik);height:var(--mn-ik)}
+.kbu .kb-panel .kb-ik .kb-alanr svg{width:calc(var(--mn-ik)*.6);height:calc(var(--mn-ik)*.6)}
+/* üst satırın ilk ikonu satırların ikonlarıyla aynı dikey çizgidedir */
+.kb-yaz>.kb-d>:is(svg,img,.pano-iko,.uyg-ik,.kb-alanr),.kb-yaz>.kb-nerede>.kb-alanr i{width:var(--mn-ik);height:var(--mn-ik)}
+.kb-yaz>.kb-d:first-child{width:calc(var(--mn-alan,var(--mn-ik)) + 24px);margin-right:-4px}
+/* GÖRÜNÜMLER (gorunumler.ts): kab ölçüleri --g-… olarak verir, burada hiçbir boşluk sayıyla yazılmaz.
+   kb-kt: kutucuk (ikon üstte ya da ad gizli), değilse satır · kb-adsiz: yalnız ikon · kb-dar: öğe kendi eninde · kb-esit: her sıra dolar · kb-yasla: son sıra ortada ya da sağda · z-ikon z-oge z-grup: rengi olan kutular (--z-…) · z-renk: ikon kutusunda logo rengi · hv-ikon: üstüne gelince ikon kutusu renklenir.
+   İçten dışa: ikon (--g-boy) ya da logo (--g-logo) · ona ayrılan yer (--g-alan) · ikon kutusu (--g-kap) · adıyla öğe kutusu (--g-ic, --g-yan) · grup kutusu (--g-kenar). İkon yerinden büyükse ortasında taşar, hiçbir şey kaymaz.
+   Öğe iki kalıptadır (.kb-asat>.pr ve .pi); ikisi her görünümde aynı görünür. Yalnız kabın kendi çocukları: açılan altlıklar satır kalır */
+.kb-g{display:grid;grid-template-columns:var(--g-kolon);gap:var(--g-dikey) var(--g-yatay);box-sizing:border-box;padding:var(--g-grup) var(--g-kenar)}
+.kb-g>*{min-width:0}
+.kb-g.kb-dar{display:flex;flex-wrap:wrap;justify-content:var(--g-hiza)}
+.kb-g.kb-dar>*{flex:0 1 var(--g-en)}
+/* öğenin sırasında kaç tane olduğu --g-say'dadır (Liste.tsx Kap) */
+.kb-g.kb-esit{display:flex;flex-wrap:wrap}
+.kb-g.kb-esit>*{flex:1 0 calc((100% - (var(--g-say) - 1)*var(--g-yatay))/var(--g-say) - .5px)}
+/* son sıraya yetmeyenler ortada ya da sağda */
+.kb-g.kb-yasla{display:flex;flex-wrap:wrap;justify-content:var(--g-hiza)}
+.kb-g.kb-yasla>*{flex:0 0 calc((100% - (var(--g-say) - 1)*var(--g-yatay))/var(--g-say) - .02px)}
+/* satır açılınca içi bütün genişliği alır, kutucuğun içinde de satır kalır */
+.kb-g>:is(.kb-altina,.kb-secenek,.kb-onay,.kb-kl,.kb-bas,.kb-adgir,.kb-cizgi){grid-column:1/-1;flex-basis:100%}
+.kb-g>.kb-altina{--g-ic:12px;--g-aralik:10px}
+/* ikon ve kutusu */
+.kb-g>.kb-asat>.pr>.kb-ik,.kb-g>.pi>.tl{display:grid;place-items:center;place-content:center;flex:none;width:var(--g-kap);max-width:100%;height:var(--g-kap);border-radius:calc(var(--g-kap)*.32);background:none}
+.kb-g:is(.kb-kt):not(.kb-dar)>.kb-asat>.pr>.kb-ik,.kb-g.kb-kt:not(.kb-dar)>.pi>.tl{width:100%}
+.kbu .kb-panel .kb-g>.kb-asat>.pr>.kb-ik>svg,.kb-g>.kb-asat>.pr>.kb-ik>svg,.kb-g>.pi>.tl>svg{width:var(--g-boy);height:var(--g-boy)}
+/* logo (site, uygulama, proje, alanın arka planı) çizgili ikondan ayrı boydadır */
+.kbu .kb-panel .kb-g>.kb-asat>.pr>.kb-ik>:is(img,.ik-logo,.kb-alanr),.kbu .kb-panel .kb-g>.kb-asat>.pr>.kb-ik>.kb-alanr i,.kb-g>.kb-asat>.pr>.kb-ik>:is(img,.ik-logo,.kb-alanr),.kb-g>.kb-asat>.pr>.kb-ik>.kb-alanr i,.kb-g>.pi>.tl>:is(.pano-iko,.ik-logo){width:var(--g-logo);height:var(--g-logo);max-width:none;border-radius:calc(var(--g-logo)*.25)}
+.kbu .kb-panel .kb-g>.kb-asat>.pr>.kb-ik>.kb-alanr,.kbu .kb-panel .kb-g>.kb-asat>.pr>.kb-ik>.kb-alanr i{border-radius:50%}
+.kbu .kb-panel .kb-g>.kb-asat>.pr>.kb-ik>.kb-alanr svg{width:calc(var(--g-logo)*.6);height:calc(var(--g-logo)*.6)}
+.kb-g>.pi>.tl>.uyg-ik{width:max(var(--g-logo),var(--g-kap));height:max(var(--g-logo),var(--g-kap));max-width:none}
+.kb-sabit .kb-g:not(.kb-kt)>.kb-asat>.pr{height:calc(max(var(--g-satir),var(--g-kap)) + 2*var(--g-ic) - 2px);padding-left:var(--g-yan);font-size:var(--g-yazi);line-height:var(--g-satir)}
+.kb-sabit .kb-g:not(.kb-kt)>.kb-asat>.pr:last-child{padding-right:var(--g-yan)}
+/* ikonsuz satırlar (işlevler, ayarlar) logo kadar uzamaz */
+.app:not(.islev-ikon) .kb-panel .kb-islev .kb-g-l:not(.kb-bulunan *),.kb-g.ikonsuz{--g-kap:26px}
+.kb-g.ikonsuz>.kb-asat>.pr>.kb-ik,.kb-g.ikonsuz>.pi>.tl{display:none}
+/* kutucuk: ikon, altında adı; uzun ad ikinci satıra iner */
+.kb-sabit .kb-kt>.kb-asat>.pr,.kb-kt>.pi{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--g-aralik);width:100%;height:100%;padding:var(--g-ic) var(--g-yan);border-radius:18px;font-size:var(--g-yazi);line-height:var(--g-satir);text-align:center}
+.kb-kt>.kb-asat{border-radius:18px}
+.kb-kt>.kb-asat>.pr>.n,.kb-kt>.pi>.uyg-ad{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+/* yan yana satırda yer dardır: önce ad, kalan yer değerin */
+.kb-g:not(.kb-g-l,.kb-kt)>.kb-asat>.pr>.n{flex:0 1 auto}
+.kb-g:not(.kb-g-l,.kb-kt)>.kb-asat>.pr>.s:not(:has(*)){display:flex;flex:1 99999 0;flex-wrap:wrap;justify-content:flex-end;min-width:0;height:22px;overflow:hidden}
+/* sığmayan değer yarım yazılmaz: alt sıraya iner, görünmez */
+.kb-g:not(.kb-g-l,.kb-kt)>.kb-asat>.pr>.s:not(:has(*))::before{content:'';height:22px}
+.kb-kt>.kb-asat>.pr>.s{max-width:100%;margin:calc(-1*var(--g-aralik)) 0 0;padding:0;font-size:12px;line-height:15px}
+/* yalnız ikon: ad ekran okuyucuya. Ad renk söyleyemediği için seçilinin zemini vardır */
+.kb-sabit .kb-adsiz>.kb-asat>.pr,.kb-adsiz>.pi{gap:0;padding:var(--g-ic) 0}
+.kb-adsiz>.kb-asat>.pr>:is(.n,.s),.kb-adsiz>.pi>.uyg-ad{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* üç kutunun rengi ayrıdır. Öğenin rengi üstüne gelme renginin üstünde durur, ikisi birlikte görünür */
+.kb-g.z-ikon>.kb-asat>.pr>.kb-ik,.kb-g.z-ikon>.pi>.tl{background:var(--z-ikon)}
+.kb-sabit .kb-g.z-oge>:is(.kb-asat,.pi){background-image:linear-gradient(var(--z-oge),var(--z-oge))!important;border-radius:22px}
+.kb-g.z-grup{margin-inline:12px;padding-block:var(--g-kenar);border-radius:22px;background:var(--z-grup)}
+/* logonun kendi rengi: logo büyütülüp bulanıklaştırılır */
+.kb-g.z-renk>.pi>.tl{overflow:hidden}
+.kb-g.z-renk>.pi>.tl>:not(.kb-zemin){position:relative}
+.kb-sabit .kb-adsiz>.pi.on>.tl,.kb-sabit .kb-adsiz>.kb-asat.on>.pr>.kb-ik{background:var(--soft)}
+/* üstüne gelince yalnız ikonun kutusu renklenir */
+.kb-panel .kb-g.hv-ikon>:is(.kb-asat,.pi):is(:hover,[data-oda],:has(>[data-oda])),html .kb-panel .kb-g.hv-ikon>.kb-asat>.pr[data-oda]{background-color:transparent}
+.kb-panel:not(.klavye) .kb-g.hv-ikon>.kb-asat:hover>.pr>.kb-ik,.kb-panel:not(.klavye) .kb-g.hv-ikon>.pi:hover>.tl,.kb-panel .kb-g.hv-ikon>.kb-asat>.pr[data-oda]>.kb-ik,.kb-panel .kb-g.hv-ikon>.pi[data-oda]>.tl{background:var(--soft)}
+/* görünüm seçici */
+.kb-sabit .kb-gorsec .pr{flex-direction:column;justify-content:center;gap:6px;height:62px;padding:0 2px;font-size:13px;line-height:16px}
+.kb-gorsec .pr .n{flex:none;max-width:100%}
+.kb-gorsec{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-bottom:4px}
+.kb-kt .kb-tuslar{position:absolute;top:2px;right:2px;gap:2px;max-width:calc(100% - 4px);overflow:hidden}
+.kb-kt .kb-tus{flex:0 1 auto;min-width:16px;max-width:48px;padding:0 3px;border-radius:5px;font-size:10px;line-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kb-kt .kb-tus:nth-child(n+3){display:none}
+@container (min-width:521px){.app.kabuk .tw:not(.m-dar,.m-gizli){grid-template-columns:200px minmax(0,1fr)}}
+.app.kabuk .mi{gap:10px;padding:0 12px;border-radius:18px;font-size:17px;font-weight:500}
+.app.kabuk .mi:hover{background:var(--hov)}
+.app.kabuk .mi.on{font-weight:600}
+.app.kabuk .mg{margin:6px 12px}
+.app.kabuk .tm-bas{min-height:44px;margin:8px 8px 0;padding:4px 12px;border-radius:18px}
+.app.kabuk .tm-bas .u{font-size:13px;font-weight:400}
+.app.kabuk .tm-bas .a{font-size:17px;line-height:22px}
+.app.kabuk .tw:is(.m-dar) :is(.mi,.tm-bas){width:36px;height:36px;min-height:36px;padding:0;border-radius:18px}
+.app.kabuk :is(.tc h3,.ntt){font-weight:700}
+.app.kabuk .note{font-size:13px}
+.app.kabuk .panel .hd{padding:0 12px 4px;font-size:13px;font-weight:500}
+.app.kabuk .panel .grp{border-radius:18px}
+.app.kabuk .rw{min-height:36px;padding:4px 12px}
+.app.kabuk .rw .a{font-size:17px;font-weight:500}
+.app.kabuk .rw .b{font-size:15px}
+.app.kabuk .panel .grp>.rw+.rw::before{left:12px}
+.app.kabuk .panel .note{padding:9px 12px}
+.app.kabuk .bs-ara{height:44px;border-radius:22px}
+
+.kb-panel :is(.kb-d):focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.kb-sabit .pr>.uyg-ik{width:20px;height:20px;margin:0 -1px}
+.sl-on .pano-iko{width:32px;height:32px}
+.app.kabuk .bs-ic{max-width:640px}
+
+/* sağ tık menüsü kabuğun menüsünün üstünde */
+.app .ctx{z-index:80}
+/* alanın ikonu satırın solunda, öteki ikonlarla aynı hizada */
+/* alanın işareti de öteki ikonlar gibi 20'dir */
+:is(.kb-ik,.kb-adgir) .kb-alanr,:is(.kb-ik,.kb-adgir) .kb-alanr i{width:20px;height:20px;border-radius:50%}
+:is(.kb-ik,.kb-adgir) .kb-alanr svg{width:12px;height:12px}
+.kb-g>.kb-asat .kb-ik .kb-alanr svg{width:calc(var(--g-boy)*.6);height:calc(var(--g-boy)*.6)}
+/* ⌘↩ işareti: ikonların yanında, basınca Düzenle */
+/* nerede olunduğu değişince ad yumuşakça gelir */
+
+@keyframes yerAd{from{opacity:0;transform:translateY(5px)}}
+/* ⌘↩ işareti yalnız kısayol verilebilen bir satırın üstündeyken ya da Düzenle açıkken görünür; yeri hep ayrılıdır */
+/* klasörün içi: aynı hizada, solunda ince bir çizgi */
+.kb-kl{position:relative}
+.kb-kl::before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--line)}
+/* satırın yerinde ad yazma ve listeyi düzenleme */
+.kb-sabit .kb-adgir{height:44px;margin:0;gap:10px;border-radius:21px}
+.kb-yduz{gap:10px;padding-left:12px}
+.kb-yduz input{flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink)}
+/* sağ tık menüsü: menünün satırlarıyla aynı kalıp */
+.app .ctx{padding:6px;border-radius:22px}
+.app .ctx .pr{min-height:36px;gap:10px;padding:0 12px;border-radius:16px;font-size:15px;font-weight:500;white-space:nowrap}
+.app .ctx .pr:hover{background:var(--hov)}
+.app .ctx .pr>svg{flex:none;color:var(--mut)}
+.app .ctx .psep{margin:4px 12px}
+.app .ctx .pr>.n{flex:1;text-align:left}
+.app .ctx .pr.alt{padding-left:24px}
+.app .ctx .pr.sil,.app .ctx .pr.sil :is(svg,.n){color:#e5484d}
+@media (prefers-reduced-motion:reduce){}
+/* seçim satırı: solda ne olduğu, sağda seçenekler; seçili olan koyu */
+.kb-sabit .kb-sec:hover{background:none}
+.kb-secim{display:flex;margin-right:-8px}
+.kb-secim button{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;border-radius:18px;font-size:15px;color:var(--mut)}
+.kb-secim button:hover{background:var(--hov)}
+.kb-secim button.on{color:var(--ink);font-weight:600}
+/* düzenleme satırı: ikon · ad · kalp · tutamak · göz */
+.kb-duzsat{gap:10px;padding-left:12px;min-height:44px}
+.kb-duzsat .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.kb-duzsat .kb-d+.kb-d,.kb-duzsat .kb-d+.kb-tutamak{margin-left:-10px}
+.kb-duzsat .secik svg path{fill:currentColor}
+.kb-duzsat .secik{color:var(--ink)}
+.kb-yer36{flex:none;width:36px;margin-left:-10px}
+/* GEÇİŞLER: grup yerinde açılır, sayfanın içi değişince yumuşakça gelir, sağ tık menüsü basılan yerden büyür */
+@keyframes kbAcil{from{opacity:0;transform:translateY(-6px)}}
+:is(.kb-gel,[data-sekme]){height:100%}
+.kb-gel{animation:kbGel .2s ease-out}
+@keyframes kbGel{from{opacity:0;transform:translateY(8px)}}
+.app .ctx{transform-origin:12px 12px;animation:kbCtx .14s cubic-bezier(.2,.9,.3,1)}
+@keyframes kbCtx{from{opacity:0;transform:scale(.92)}}
+
+@media (prefers-reduced-motion:reduce){.kb-gel,.app .ctx{animation:none}}
+
+/* ===== RENK KURALI. Bütün arayüzde dört durum var, başka renk yoktur:
+   basılabilir  --yz-bas  düşük ton, zeminsiz        (satır, ikon, düğme, seçenek)
+   seçili       --ink     tam ton, zeminsiz          (bulunulan pencere, alan, açık ayar)
+   üstünde      --ink     tam ton ve hafif zemin     (fare ya da klavye; ikisi aynı görünür, aynı anda biri)
+   düz yazı     --yz-duz  en soluk, küçük, basılmaz  (başlık, değer, not)
+   İki istisna: nerede olunduğunu söyleyen başlık (menünün sol üstü, pencerenin yan menüsünün başı) ve sayfanın kendi içeriği tam tondur.
+   Bu tonlar saydam değildir: saydam renkte bir ikonun çizgileri birleştikleri yerde koyulaşır.
+   Kalınlık durum anlatmaz: basılabilen her yazı orta kalınlıktadır (500). Silen iş kırmızıdır; o an çalışmayan aynı rengin soluğudur. */
+:root,:is(.kbu,.ctx)[data-mod]{--hov:color-mix(in srgb,var(--c1) 9%,transparent);--soft:color-mix(in srgb,var(--c1) 14%,transparent);--yz-bas:color-mix(in srgb,var(--c1) 66%,var(--c2));--yz-duz:color-mix(in srgb,var(--c1) 50%,var(--c2))}
+.kb-sabit :is(.pr,.pi),.kb-sabit .kb-kt .pr,.kb-sabit :is(.kb-seg,.kb-secim) button,.kbu .kb-d,.kb-secenek .kb-d,.app .ctx .pr,.app.kabuk .mi,.kb-sabit .kb-duzsat .n{color:var(--yz-bas);font-weight:500}
+
+/* ikon yazısıyla aynı renktedir */
+.kb-sabit .pr>svg,.kb-sabit .kb-ik,.kb-sabit .kb-ok,.kb-sabit .kb-kt .kb-ik,.app .ctx .pr>svg,.kb-sabit .kb-asat.ic .n{color:inherit}
+/* düz yazı */
+.kb-sabit .pr .s,.kb-sabit .kb-bas,.kb-sabit .kb-not,.kb-sabit .kb-tus,.kb-ad .kb-say,.kb-ad .n.bos,.app.kabuk :is(.hd,.bbas,.tm-bas .u,.rw .b,.note){color:var(--yz-duz)}
+.kb-sabit .kb-bas{font-weight:500}
+/* seçili */
+.kb-sabit .kb-asat.on>.pr,.kb-sabit .kb-asat.simdi>.pr,.kb-sabit .pr[aria-current],.kb-sabit .pi.on,.kb-sabit :is(.kb-kt,.kb-gorsec) .kb-asat.on :is(.n,.kb-ik),.app .ctx .pr.on,.app.kabuk .mi.on,.kb-sabit :is(.kb-seg,.kb-secim) button.on,.kbu .kb-d.on,.kb-secenek .kb-d.on{color:var(--ink);font-weight:500}
+.kb-sabit .kb-asat.on,.kb-sabit :is(.kb-seg,.kb-secim) button.on,.kbu .kb-d.on,.kb-secenek .kb-d.on,.app .ctx .pr.on,.app.kabuk .mi.on{background:none}
+.kb-panel .pi.on .tl{box-shadow:none}
+/* üstünde: fare */
+.kb-panel:not(.klavye) :is(.pr:not(.kb-sec),.pi):hover:not(:disabled),.kb-sabit :is(.kb-seg,.kb-secim) button:hover,.app .ctx .pr:hover,.app.kabuk .mi:hover,.kbu .kb-d:hover:not(:disabled),.kb-secenek .kb-d:hover{color:var(--ink)}
+.kb-panel:not(.klavye) :is(.kb-asat:hover,.pi:hover),.kb-sabit :is(.kb-seg,.kb-secim) button:hover,.app .ctx .pr:hover,.app.kabuk .mi:hover,.kbu .kb-d:hover:not(:disabled),.kb-secenek .kb-d:hover{background:var(--hov)}
+.kb-panel .pi:hover,.kb-sabit :is(.kb-seg,.kb-secim) button:hover{border-radius:18px}
+/* üstünde: klavye. Fare o sırada hiçbir şeyi yakmaz, oynayınca sıra yine ona geçer; kenar düğmeleri çıkmaz, değer yerinde kalır */
+.kb-panel.klavye :is(.kb-asat,.pr,.pi,.kb-d,.kb-seg button,.kb-secim button):hover:not([data-oda]){background:none}
+.kb-panel.klavye .kb-aekle{display:none!important}
+.kb-panel.klavye .kb-asat:has(.kb-aekle) .pr .s{display:flex!important}
+.kb-panel :is(.pr,.pi,.kb-d,.kb-seg button,.kb-secim button):focus{outline:0}
+html .kb-panel.klavye [data-oda]{color:var(--ink);background:var(--hov)}
+html .kb-panel.klavye [data-oda] :is(.n,.kb-ik){color:var(--ink)}
+.kb-panel.klavye .pi[data-oda]{border-radius:18px}
+/* alt çubuk: ortadaki ad da bir düğmedir, seçili bir şey değil. Yazı alanında kendiliğinden duran ad da öyle; yazılan yazı tam tondur */
+.kb-ad,.kb-ad .n,.kb-girdi.duran{color:var(--yz-bas);font-weight:500}
+.kb-ad:hover,.kb-ad:hover .n{color:var(--ink)}
+.kb-ad svg{color:inherit}
+/* aramada üstünde durulan satır da fareyle durulan gibidir */
+.kb-sabit .pr.sel{color:var(--ink);background:var(--hov)}
+/* silen iş */
+.kb-sabit .kb-asat.sil>.pr,.kb-sabit .kb-asat.sil :is(.kb-ik,.n){color:#e5484d}
+
+/* alanın sayfasında renk ve ikon seçimi de klavyeyle gezilir */
+html .kb-panel.klavye .kb-secenek [data-oda]{border-radius:18px;background:var(--hov)}
+.kb-secenek button:focus{outline:0}
+/* BOŞ EKRAN: ortada arama, altında son açılanlar ve Genel liste (alan boşken ve boş pencerede aynı) */
+.kb-bos{position:fixed;left:50%;top:calc(22vh/var(--yk,1));bottom:96px;transform:translateX(-50%);width:min(420px,calc(calc(100vw/var(--yk,1)) - 32px))}
+:is(.kbu,.app) .kb-sabit.be{display:flex;flex-direction:column;gap:8px;width:auto;height:auto;max-height:100%;min-height:0;padding:0;animation:none}
+.app .bs>.kb-sabit.be{height:100%;max-width:468px;margin:0 auto;padding:calc(18vh/var(--yk,1)) 24px 16px}
+.app .bs.mini>.kb-sabit.be{padding-top:24px}
+.be-ara{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:24px;color:var(--yz-bas);cursor:text}
+.be-ara:focus-within{color:var(--ink)}
+.be-ara input{flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;box-shadow:none;color:var(--ink);font:inherit;font-size:17px}
+.be-ara input::placeholder{color:var(--yz-duz)}
+.be-ic{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0 4px}
+.be-ic::-webkit-scrollbar{display:none}
+.be .pig{padding:0}
+.be :is(.pr,.pi):hover{color:var(--ink);background:var(--hov)}
+.be .pi:hover{border-radius:18px}
+.app.kabuk .strip .empty{display:none}
+/* ÇUBUĞUN BOYU: hep 360, menüyle aynı; hiç büyümez, küçülmez. Yenile ve kapatın yeri hep ayrılıdır: ad tam ortada, fare gelince oynamaz.
+   Yenile · ad · kapat yan yana üç düğmedir: yalnız üstünde durulan yanar. */
+.kbu{grid-template-columns:minmax(0,1fr) 360px minmax(0,1fr)}
+.kb-parca{position:relative;overflow:hidden;transition:background .12s}
+.kb-parca .kb-ad{margin:0 calc(var(--yan,0px) + 2px);padding:0 8px;transform:translateX(var(--cek,0px))}
+.kb-parca .kb-ad[aria-expanded=true],.kb-parca .kb-ad[aria-expanded=true] .n{color:var(--ink)}
+.kb-adyan{position:absolute;top:0;left:0;z-index:1;display:flex}
+.kb-adyan.sag{left:auto;right:0}
+.kb-parca .kb-fare{pointer-events:none}
+.kb-parca:hover .kb-fare,.kb-parca:focus-within .kb-fare{pointer-events:auto}
+.kb-komsu{position:absolute;inset:0;display:grid;place-items:center;padding:0 48px;font-size:17px;color:var(--yz-bas);white-space:nowrap;overflow:hidden;pointer-events:none;transform:translateX(var(--cek,0px))}
+.kb-parca>.kb-komsu.sol{left:-100%;right:100%}
+.kb-parca>.kb-komsu.sag{left:100%;right:-100%}
+.kb-parca.birak :is(.kb-ad,.kb-komsu){transition:transform .16s ease-out}
+.kb-orta>.kb-son>.kb-d[aria-expanded=true]{background:var(--soft)}
+.kb-ad .kb-alanr,.kb-ad .kb-alanr i{width:24px;height:24px;border-radius:12px}
+@media (hover:none),(max-width:760px){.kb-adyan{display:none}.kb-parca .kb-ad{margin:0}.kb-komsu{padding:0 8px}}
+/* telefon: çubuk bütün genişlik; ok yerine kaydırmak vardır. Kısayollar çıkmaz */
+@media (max-width:760px){
+  .kbu{grid-template-columns:minmax(0,1fr)}
+  .kbu>.kb-yan{display:none}
+  .kb-orta{touch-action:pan-y}
+}
+/* menüden çubuğa sürüklerken: elde tutulan ve bırakılacak yer */
+.kb-cek{position:fixed;z-index:90;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;font-size:15px;color:var(--ink);pointer-events:none;transform:translate(12px,-50%)}
+.kb-birak{border:1.5px dashed var(--line);color:var(--mut)}
+.kb-kisa.al .kb-birak{border-color:var(--ink);color:var(--ink)}
+/* menünün tek üst satırı: yazı alanı */
+/* yazı alanı her zaman yazmaya hazırdır; zemini yalnız üstüne gelince ya da yazarken görünür */
+.kb-yaz{flex:none;display:flex;align-items:center;height:44px;border-radius:22px;transition:background .12s}
+.kb-yaz.yazi,.kb-panel:not(.klavye) .kb-yaz:has(.kb-girdi:hover){background:var(--hov)}
+.kb-yaz .kb-d{width:44px;height:44px;border-radius:22px}
+.kb-yaz .kb-girdi.duran{color:var(--ink)}
+.kb-bitti{flex:none;height:32px;padding:0 12px;border-radius:16px;font-size:15px;color:var(--ink);background:var(--soft)}
+.kb-ait{flex:none;font-size:15px;color:var(--yz-duz)}
+/* çubukta sayfanın adı, yanında (ayardan: üstünde) firmanınki */
+.kb-adlar{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0;line-height:20px}
+.kb-adlar .n{min-width:0;max-width:100%}
+.kb-adlar:is(.f-alt,.f-ust){flex-direction:column;align-items:center;gap:0}
+.kb-adlar.f-ust{flex-direction:column-reverse}
+.kb-adlar:is(.f-alt,.f-ust) .kb-ait{font-size:12px;line-height:14px}
+.app.cubuk-buyuk .kb-adlar{line-height:22px}
+.app.cubuk-buyuk .kb-adlar .kb-ait{font-size:13px;line-height:16px}
+.kb-ad .pano-iko{flex:none;border-radius:4px}
+.kb-yaz .kb-girdi{height:44px;padding:0 2px;text-overflow:ellipsis}
+.kb-yaz .kb-girdi.yer::placeholder{color:var(--ink);opacity:1}
+
+/* kısımların başı menünün başına kadar çıkabilsin */
+.kb-acalt{min-height:100%;padding-top:8px;overflow-anchor:none}
+/* sol üstteki ikon: bulunulan yer; yazarken nerede arandığı */
+.kb-yaz .kb-nerede{position:relative;display:grid;place-items:center}
+.kb-nerede .kb-alanr,.kb-nerede .kb-alanr i{border-radius:50%}
+/* son açılanlar: ızgaranın bir sırası, ikon ve ad. Seçili olan yalnız koyudur */
+.kb-kt .kb-ik{position:relative}
+.kb-kt .kb-ik .kb-nokta{position:absolute;top:-3px;right:-6px}
+/* geri alınamayan iş: satır yerinde ikiye bölünür */
+.kb-onay{display:grid;grid-template-columns:1fr 1fr}
+.kb-onay .pr{justify-content:center}
+.kb-onay .pr .n{flex:none}
+/* alan kutucukta: kutunun zemini görünüyorsa o zemin alanın arka planıdır; görünmüyorsa listedekiyle aynı daire */
+.kb-g>.pi>.tl>.kb-alanr,.kb-g>.pi>.tl>.kb-alanr i{width:var(--g-logo);height:var(--g-logo);border-radius:50%}
+.kb-g>.pi>.tl>.kb-alanr svg{width:calc(var(--g-logo)*.6);height:calc(var(--g-logo)*.6)}
+.kb-g.z-ikon>.pi>.tl:has(>.kb-alanr),.kb-g.z-ikon>.pi>.tl>.kb-alanr{grid-template-columns:minmax(0,1fr);place-items:stretch}
+.kb-g.z-ikon>.pi>.tl>.kb-alanr,.kb-g.z-ikon>.pi>.tl>.kb-alanr i{width:auto;height:auto;border-radius:calc(var(--g-kap)*.32)}
+.kb-g.z-ikon>.pi>.tl>.kb-alanr svg{width:var(--g-boy);height:var(--g-boy)}
+/* yalnız ikonda alanın dairesi listedeki gibi çıplaktır: bulunulan tam, ötekiler sönük */
+.kb-sabit .kb-adsiz:not(.z-ikon)>.pi.on>.tl:has(>.kb-alanr){background:none}
+.kb-sabit .kb-adsiz:not(.z-ikon)>.pi:not(.on,:hover,[data-oda])>.tl>.kb-alanr{opacity:.45}
+.pi.tutulu{border-radius:18px;background:var(--hov)}
+/* emoji: sekizli ızgara */
+.kb-sabit .kb-emo{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;padding:0}
+.kb-sabit .kb-emo .pi{display:grid;place-items:center;min-width:0;height:42px;padding:0;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:24px;line-height:1;color:var(--ink)}
+/* kısmın adı ve çevirileri */
+.kb-adgir>.kb-d{flex:none;width:36px;height:36px;margin-left:-8px}
+.kb-dil>.s{flex:none;width:92px;color:var(--yz-duz);font-size:15px}
+/* dolu yer: oradan açık bir pencere ya da yeni inen dosya var */
+.kb-nokta{flex:none;width:4px;height:4px;border-radius:2px;background:currentColor}
+
+/* pencerenin küçüğü, menünün solunda */
+.kbu .kb-oniz{position:absolute;right:auto;bottom:auto;padding:0;overflow:hidden;border-radius:16px;background:var(--bg);box-shadow:var(--cam-golge),0 0 0 1px var(--line);pointer-events:none}
+.kb-oniz img{width:100%;height:100%;object-fit:cover;object-position:top}
+/* açık anahtar: arayüzün kendi tonunda, ayrı bir renk değil */
+.app .kb-sabit .sw.on,.kbu .kb-sabit .sw.on{background:var(--ink)}
+:is(.app,.kbu) .kb-sabit .sw.on::after{background:var(--bg)}
+/* menünün dışına sürüklenen pencere bırakınca kapanır */
+.kb-sabit .kb-asat.atilacak{opacity:.4}
+.kb-sabit .kb-asat.atilacak .n{text-decoration:line-through}
+/* pencere sürüklenirken siteler fareyi yutmasın */
+html.tasiyor iframe{pointer-events:none}
+/* yazı alanları camın üstünde hafif durur; dil satırları yalnız yazarken renklenir */
+.kb-panel .kb-mara{background:var(--hov)}
+.kb-panel .kb-dil{margin:0;background:none}
+.kb-panel .kb-dil:is(:hover,:focus-within){background:var(--hov)}
+/* aramanın sırası: ok, anahtar, tutamak */
+.kb-sabit .pr .kb-ok+.sw{margin-left:4px}
+/* çubuğun bölümleri: yalnız fareyle görünenler bölümün dış ucunda açılır, içeridekiler yerinden oynamaz. Hepsi öyleyse yerlerinde üç nokta durur. Sığmayan bölüm çizilmez (Kabuk.tsx) */
+.kbu .kb-kisa :is(.kb-fareyle,.kb-toplu){overflow:hidden;transition:width .18s ease-out,opacity .18s}
+.kbu .kb-kisa .kb-fareyle{width:0;opacity:0}
+.kbu .kb-kisa:is(:hover,:focus-within) .kb-fareyle{width:44px;opacity:1}
+.kbu .kb-kisa:is(:hover,:focus-within) .kb-toplu{width:0;opacity:0}
+@media (hover:none){.kbu .kb-kisa .kb-fareyle{width:44px;opacity:1}.kbu .kb-kisa .kb-toplu{display:none}}
+@media (prefers-reduced-motion:reduce){.kbu .kb-kisa :is(.kb-fareyle,.kb-toplu){transition:none}}
+/* bir ikonun yeri 20×20, nerede olursa olsun: simge, emoji, uygulamanın ya da sitenin kendi ikonu */
+.ik-emo{flex:none;display:grid;place-items:center;overflow:hidden;line-height:1;color:var(--ink);font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.kbu :is(.kb-kisa,.kb-ik) :is(.uyg-ik,.pano-iko){display:block;width:20px;height:20px;object-fit:contain;border-radius:5px}
+/* düzenleme listesi (Duzenek.tsx): bölümün adı küçük ve basınca yazılır, altında içindekiler */
+.kb-panel .kb-bolbas{min-height:40px;margin-top:4px}
+.kb-bolbas input{flex:1;min-width:0;height:32px;margin-left:4px;padding:0 8px;border:0;outline:0;border-radius:16px;background:none;font:inherit;font-size:13px;color:var(--yz-duz)}
+.kb-bolbas input:focus{background:var(--hov);color:var(--ink)}
+.kb-bolbas .kb-d,.kb-bolsat .kb-d{width:36px;height:36px;border-radius:18px}
+.kb-bolsat .kb-yer36{margin-left:0}
+.kb-bolsat.mnz>:is(.pr,.kb-tutamak){opacity:.5}
+.kb-panel .kb-bolsat.mnz{opacity:1}
+.kb-ikemo{max-height:190px;overflow-y:auto;overscroll-behavior:contain}
+/* sabitlenmiş kısmın iğnesi dolu */
+.kb-yaz .kb-d.secik{color:var(--ink)}
+.kb-yaz .kb-d.secik svg path{fill:currentColor}
+/* kısım sırası yerine çizgi: altındaki sayfanın kendi boşluğu yeter */
+.kb-cizgi:has(+.kb-acalt){margin-bottom:0}
+/* menünün en başındaki parçanın üstünde çizgi olmaz */
+.kb-sy-ic>[data-yer]:first-child>.kb-cizgi:first-child,[data-sekme]>[data-yer]:first-child>.kb-cizgi:first-child,[data-sekme]>.kb-gel:first-child>[data-yer]:first-child>.kb-cizgi:first-child{display:none}
+/* kaydırma çubuğu satırların üstüne binmez: menünün kenar boşluğunda durur, içeriğin genişliği değişmez */
+.kb-panel :is(.kb-kolonlar,.kb-bulunan){margin-right:-8px}
+.kb-panel :is(.kb-sy-ic,.kb-bulunan){overflow-y:scroll}
+.kb-panel :is(.kb-sy-ic,.kb-bulunan)::-webkit-scrollbar{width:8px}
+.kb-panel :is(.kb-sy-ic,.kb-bulunan)::-webkit-scrollbar-track{margin:4px 0 18px;background:none}
+.kb-panel :is(.kb-sy-ic,.kb-bulunan)::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:4px;background:var(--line) content-box}
+.kb-panel :is(.kb-sy-ic,.kb-bulunan)::-webkit-scrollbar-thumb:hover{background-color:var(--mut)}
+/* sağdaki uzun yol kesilmez, üç noktayla kısalır */
+.kb-sabit.kb-panel .kb-liste .pr>.s:not(:has(*)){display:block;max-width:62%}
+
+/* çubuğu düzenlerken grubun içinde: altındakiler yalnız fare gelince görünür */
+.kb-ayrac{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px 0 44px;font-size:13px;color:var(--yz-duz)}
+.kb-ayrac::after{content:'';flex:1;border-top:1px dashed var(--line)}
+.kb-bolad{flex:1;padding:0 12px;font-size:13px;color:var(--yz-duz)}
+/* seçenekleri tek haneli olan satır: ad kısalmaz, haneler sıkışır */
+.kb-sec:has(.kb-secim button:nth-child(5)) .kb-secim button{min-width:0;padding:0 7px}
+/* parçanın adı: basınca düzeni açılır */
+.kb-basd{width:100%;border:0;background:none;text-align:left;border-radius:16px;cursor:pointer}
+.kb-sabit .kb-basd:hover{color:var(--ink)}
+/* kısmın başlığı: ad solda, düğmeleri en üsttekilerin tam altında */
+.kb-basl{display:flex;align-items:center}
+.kb-basl .kb-basd{flex:1;min-width:0}
+/* seçili olmayan pencerenin logosu yazısı kadar sönük durur; öne çıkan yalnız seçili olandır */
+.kb-sabit [data-yer="sekme"] :is(.kb-asat,.pi):not(.on,:hover,:focus-within) :is(.pano-iko,.uyg-ik){opacity:.55}
+.tl{position:relative}
+.tl .kb-nokta{position:absolute;top:8px;right:8px}
+.kb-sayi{display:grid;place-items:center;min-width:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kb-secim button:disabled{opacity:.35}
+.kb-zemin{position:absolute;inset:0;display:grid;place-items:center;filter:blur(14px) saturate(1.5);opacity:.5;transform:scale(5);pointer-events:none}
+.kb-zemin>svg{display:none}
+/* örnek: basılmaz, ölçüleri gösterir */
+.kb-ornek{margin:4px 0;padding:5px;border:1px solid var(--line);border-radius:22px}
+.kb-sabit input.kb-sayi{width:36px;height:36px;padding:0;border:0;border-radius:18px;outline:0;background:none;font:inherit;font-size:15px;text-align:center}
+.kb-sabit input.kb-sayi:hover{background:var(--hov)}
+.kb-sabit input.kb-sayi:focus{box-shadow:0 0 0 1.5px var(--ink)}
+/* sabit olanların ortak işareti */
+.kb-igne{display:grid;place-items:center;width:20px;height:20px;color:var(--yz-duz)}
+/* çubuğun rengi sayfanınkinden ayrıysa da cam aynı camdır: arkadaki zıt renk --cam-suz ile kısılır, yazı okunur kalır */
+:is(.kbu,.ctx)[data-mod="light"]{--cam:rgba(255,255,255,.54)}
+:is(.kbu,.ctx)[data-mod="sepia"]{--cam:rgba(250,244,228,.58)}
+
+/* Çubuk ve menünün kendi tonları (tema.ts CUBUK_TON): açık ya da koyu ailesinin üstüne rengini koyar */
+:is(.kbu,.ctx)[data-ton="siyah"]{--c1:#f2f2f2;--c2:#000000;--ground:#191919;--cam:#0000008c}
+.kb-renk .c-siyah{background:#000000}
+:is(.kbu,.ctx)[data-ton="lacivert"]{--c1:#eaf0ff;--c2:#131c33;--ground:#1f2b4a;--cam:#131c338c}
+.kb-renk .c-lacivert{background:#131c33}
+:is(.kbu,.ctx)[data-ton="orman"]{--c1:#eaf5ec;--c2:#14261b;--ground:#203828;--cam:#14261b8c}
+.kb-renk .c-orman{background:#14261b}
+:is(.kbu,.ctx)[data-ton="murdum"]{--c1:#f6eaf5;--c2:#2a1730;--ground:#3b2444;--cam:#2a17308c}
+.kb-renk .c-murdum{background:#2a1730}
+:is(.kbu,.ctx)[data-ton="buz"]{--c1:#14293a;--c2:#eaf4fb;--ground:#d8e9f5;--cam:#eaf4fb8c}
+.kb-renk .c-buz{background:#eaf4fb}
+:is(.kbu,.ctx)[data-ton="nane"]{--c1:#12301f;--c2:#e9f6ee;--ground:#d5ebde;--cam:#e9f6ee8c}
+.kb-renk .c-nane{background:#e9f6ee}
+:is(.kbu,.ctx)[data-ton="gul"]{--c1:#43182a;--c2:#fdeef2;--ground:#f8dce5;--cam:#fdeef28c}
+.kb-renk .c-gul{background:#fdeef2}
+:is(.kbu,.ctx)[data-ton="lavanta"]{--c1:#2a1f45;--c2:#f2eefc;--ground:#e2dbf7;--cam:#f2eefc8c}
+.kb-renk .c-lavanta{background:#f2eefc}
+.kb-renk .c-light{background:#fff}
+.kb-renk .c-dark{background:#232323}
+.kb-renk .c-sepia{background:#faf4e4}
+.kb-renkad{color:var(--yz-duz);font-size:15px}
+
+/* çubuğun boyları: menüyle eşleşir ya da ayrı ayarlanır (kabuk.ts cubukBoy). Menünün kendisi bunlardan etkilenmez */
+:is(.kb-yigin,.kb-orta) .kb-d>:is(svg.ik,.pano-iko,.uyg-ik){width:var(--cb-ik);height:var(--cb-ik)}
+:is(.kb-yigin,.kb-orta) .kb-d>.ik-emo{width:var(--cb-ik)!important;height:var(--cb-ik)!important;font-size:calc(var(--cb-ik)*.82)!important}
+.kb-orta .kb-ad,.kb-orta .kb-girdi{font-size:var(--cb-yz)}
+.kb-orta .kb-girdi{font-weight:500}
+
+/* SOHBET PENCERESİ (Sohbet.tsx): soru sağda balonda, cevap düz yazı; okunur genişlikte ortada */
+.sb{container-type:inline-size;height:100%;min-height:0;color:var(--ink);font-size:17px;line-height:1.55}
+.sb-duz{display:flex;height:100%;min-height:0}
+.sb-ana{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.sb-ust{flex:none;display:flex;padding:8px 8px 0}
+.sb-yan{display:none;flex:none;flex-direction:column;min-height:0;box-sizing:border-box}
+.sb-liste{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px}
+.sb-liste>.sb-bekle{padding:10px 12px}
+.sb-sat{display:flex;border-radius:22px}
+.sb-sat>button:not(.kb-d){flex:1;min-width:0;display:flex;height:44px;align-items:center;padding:0 12px;border-radius:22px;color:var(--yz-bas);font-size:15px;font-weight:500;text-align:left}
+.sb-sat span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-sat.on>button:not(.kb-d){color:var(--ink)}
+.sb-sat:not(.onay):hover,.sb-sat.onay>button:hover{background:var(--hov)}
+.sb-sat:hover>button:not(.kb-d){color:var(--ink)}
+/* silme düğmesi üstüne gelince; yeri o zaman açılır */
+.sb-sat>.kb-d{width:0;overflow:hidden;opacity:0}
+.sb-sat:is(:hover,:focus-within)>.kb-d{width:44px;opacity:1}
+.sb .sb-sat>.kb-d:hover{background:none}
+.sb-sat.onay>button:not(.kb-d){justify-content:center}
+.sb-sat.onay>.sil:not(.kb-d){color:#e5484d}
+@media (hover:none){.sb-sat>.kb-d{width:44px;opacity:1}}
+@container (min-width:600px){
+ .sb-duz:not([data-yan=kapa])>.sb-yan{display:flex;width:224px;border-right:1px solid var(--soft)}
+ .sb-duz:not([data-yan=kapa])>.sb-ana>.sb-ust{display:none}
+}
+@container (max-width:599.9px){
+ .sb-duz[data-yan=ac]>.sb-yan{display:flex;width:100%}
+ .sb-duz[data-yan=ac]>.sb-ana{display:none}
+}
+/* yazı alanı: tek satırda hap, uzayınca yukarı büyür; düğmeler altta bir sırada kalır */
+.sb-gir{flex:none;display:flex;flex-wrap:nowrap;align-items:center;width:calc(100% - 32px);max-width:720px;margin:8px auto 16px;padding:2px;box-sizing:border-box;border-radius:24px;background:var(--soft)}
+.sb-yazi{flex:1;min-width:0;height:24px;padding:0 2px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-weight:500;line-height:24px;resize:none;overflow-y:auto;scrollbar-width:none}
+.sb-yazi:is(:focus,:focus-visible){outline:0;box-shadow:none}
+.sb-yazi::placeholder{color:var(--yz-bas)}
+.sb-gir.cok{flex-wrap:wrap}
+.sb-gir.cok .sb-yazi{order:-1;flex:0 0 100%;margin-top:10px;padding:0 14px}
+.sb-gir.cok .kb-d[aria-haspopup=menu]{margin-right:auto}
+.sb .kb-d:disabled{opacity:.4}
+.sb-kay{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.sb-ic{display:flex;flex-direction:column;gap:20px;min-height:100%;max-width:720px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
+.sb-sen{align-self:flex-end;max-width:85%;padding:9px 16px;border-radius:22px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.sb-yz{min-width:0;overflow-wrap:anywhere}
+.sb-yz>*{margin:0}
+.sb-yz>*+*{margin-top:12px}
+.sb-yz :is(p,li,td,th){white-space:pre-wrap}
+.sb-yz h4{font-size:17px;font-weight:700}
+.sb-yz :is(ul,ol){padding-left:24px}
+.sb-yz li+li{margin-top:4px}
+.sb-yz a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.sb-yz code{padding:2px 6px;border-radius:6px;background:var(--soft);font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.sb-yz pre{padding:14px 16px;border-radius:16px;background:var(--soft);font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto;white-space:pre}
+.sb-yz hr{height:1px;border:0;background:var(--soft)}
+.sb-tablo{overflow:auto}
+.sb-tablo table{border-collapse:collapse;font-size:15px}
+.sb-tablo :is(td,th){padding:8px 14px 8px 0;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+.sb-hata,.sb-bekle{color:var(--yz-duz);font-size:15px}
+.sb-is{display:flex;align-items:center;gap:4px}
+.sb-yz>.sb-is{margin:4px 0 0 -12px}
+.sb .kb-d{display:grid;place-items:center;width:44px;height:44px;border-radius:22px;color:var(--yz-bas)}
+.sb .kb-d:hover:not(:disabled){color:var(--ink);background:var(--hov)}
+.sb-bos{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.sb-bos>svg{color:var(--yz-duz)}
+
+/* Projeler'in başındaki seçim: yalnız yazı, solda; basınca altına açılır */
+.kbu .kb-panel .kb-psec{font-size:15px;color:var(--yz-bas);text-align:left}
+.kb-panel .kb-psec:is(:hover,[aria-expanded="true"]){color:var(--ink)}
+/* firma ve proje logosu: rengi kendisinindir; koyu zeminde koyu logo kaybolmasın diye ince kenarı var */
+.ik-logo .ik-kutu{stroke:rgba(128,128,128,.45);stroke-width:1px}
+/* çubuktaki bütün adlar aynı kalınlıkta: kaydırırken gelen komşu ad da. Seçili olanı yazının kalınlığı değil rengi anlatır */
+.kb-komsu,.kb-seg button.on,.kb-secim button.on{font-weight:500}
+
+/* ÇUBUĞUN BOYU (--cb-h, kabuk.ts cubukBoy): Küçük 44, Orta 54, Büyük 60. Köşeler, düğmeler ve adın iki yanı onunla büyür. Telefonda hep 44 */
+:is(.kb-yigin,.kb-orta){height:calc(var(--cb-h,44px) + 4px);border-radius:calc(var(--cb-h,44px)/2 + 2px)}
+:is(.kb-yigin,.kb-orta) .kb-d,.kb-parca .kb-d{width:var(--cb-h,44px);height:var(--cb-h,44px);border-radius:calc(var(--cb-h,44px)/2)}
+.kb-parca,.kb-parca .kb-ad{height:var(--cb-h,44px);border-radius:calc(var(--cb-h,44px)/2)}
+.kb-yer{width:var(--cb-h,44px)}
+/* adın iki yanındaki düğmeler fare gelince çıkar ve yerleri hep ayrılıdır: büyümezler, ada ad kalsın */
+.app:not(.cubuk-kucuk) .kb-adyan .kb-d{width:44px}
+.app:not(.cubuk-kucuk) .kb-adyan .kb-d>:is(svg.ik,.pano-iko,.uyg-ik){width:20px;height:20px}
+@media (max-width:760px){.app:not(.cubuk-kucuk){--cb-h:44px!important}.app:not(.cubuk-kucuk) .kbu{--cb-ik:22px!important}.app .kb-adlar{line-height:20px!important}}
+
+.kb-yakin button:nth-child(2){min-width:52px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kb-yakin button[aria-disabled]{opacity:.35}
+
+/* MENÜNÜN BOYU: A4 oranında. Küçük: adayla aynı genişlikte, onun üstünde. Sayfa: alttan yükselen büyük yaprak, arkası hafif kararır */
+.kb-sabit{height:calc(min(calc(var(--en,360px)*1.414),calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px))}
+.app.menu-sayfa .kbu .kb-sabit.kb-panel{--boy:min(calc(calc(100vh/var(--yk,1)) - var(--cb-h,44px) - 48px),calc((calc(100vw/var(--yk,1)) - 16px)*1.414),880px);height:calc(var(--boy) + var(--mn-alt,0px));width:calc(var(--boy)/1.414);max-width:none;max-height:none;left:calc(var(--sol) + var(--en)/2);margin-left:calc(var(--boy)/-2.828);animation:kbYaprak .34s cubic-bezier(.2,.9,.25,1)}
+@media (max-width:760px){.app.menu-sayfa .kbu .kb-sabit.kb-panel{margin-left:0;height:calc(min(var(--boy),calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px))}}
+@keyframes kbYaprak{from{transform:translateY(calc(100vh/var(--yk,1)))}}
+.app.menu-sayfa .kbu:has(.kb-panel)::before{content:"";position:fixed;inset:0;z-index:-1;background:rgb(0 0 0/.22);animation:kbKarar .24s ease-out;pointer-events:none}
+@keyframes kbKarar{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.app.menu-sayfa .kbu .kb-sabit.kb-panel,.app.menu-sayfa .kbu:has(.kb-panel)::before{animation:none}}
+
+/* PENCERELERİ SEÇ (Secim.tsx): işler altta sabit durur */
+.kb-toplu{display:flex;flex-direction:column;min-height:100%}
+.kb-topluis{position:sticky;bottom:0;margin-top:auto;padding-top:8px}
+.kb-secisler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:18px;background:color-mix(in srgb,var(--c1) 6%,var(--bg))}
+.kb-secis{display:grid;justify-items:center;gap:3px;min-width:0;padding:8px 0 7px;border-radius:14px;color:var(--yz-bas);font-weight:500}
+.kb-secis span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px}
+.kb-secis:is(:hover,[aria-expanded=true]):not(:disabled){color:var(--ink);background:var(--hov)}
+.kb-secis:disabled{opacity:.35}
+
+/* arama önerisi: yazılan koyu, tamamlanan soluk; sondaki ok yazı alanına koyar */
+.kb-onsat{display:flex;align-items:center}
+.kb-onsat>.pr{flex:1;min-width:0}
+.kb-onsat>.kb-d{flex:none;width:36px;height:36px;border-radius:18px;color:var(--yz-duz)}
+.kb-onsat .kb-vurgu{color:var(--ink)}
+
+/* geri alınamayan işin düğmesi: sheet'in altında dolu kırmızı */
+.kb-panel .kb-sil:not(:disabled){justify-content:center;margin-top:12px;border-radius:22px;background:#e5484d;color:#fff}
+.kb-panel .kb-sil:not(:disabled) .n{flex:none;color:#fff}
+.kb-panel .kb-sil:not(:disabled):hover{background:#d13b40!important;color:#fff}
+.kb-panel .kb-sil .s:empty{display:none}
+.kb-panel .kb-sil:not(:disabled) .s{color:inherit}
+
+/* CAM (iOS 27): çubuk, menü ve sağ tık menüsü aynı malzemeden. Arkası belirgin bulanır, kenarı içten ışıklı dıştan koyudur.
+   Koyu camda arkadakinin açıklığı daraltılır (contrast + brightness): beyaz sitenin üstünde yazı okunur, koyu zeminin üstünde cam ondan açık kalır */
+:root,:is(.kbu,.ctx)[data-mod]{--cam-suz:blur(14px) saturate(190%) contrast(.86) brightness(1.08);--cam-ic:inset 0 1px 0 rgb(255 255 255/.7),inset 0 0 0 .5px rgb(255 255 255/.45);--cam-dis:0 0 0 .5px rgb(0 0 0/.1),0 16px 48px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.06)}
+:is(:root,.kbu,.ctx)[data-mod="dark"]{--cam:rgba(22,22,26,.14);--cam-suz:blur(11px) saturate(220%) contrast(.8) brightness(.46);--cam-ic:inset 0 1px 0 rgb(255 255 255/.28),inset 0 0 0 .5px rgb(255 255 255/.16);--cam-dis:0 0 0 .5px rgb(0 0 0/.4),0 18px 54px rgb(0 0 0/.36),0 2px 6px rgb(0 0 0/.22)}
+.app.malzeme-cam .kbu .cam,.app.malzeme-cam .ctx{-webkit-backdrop-filter:var(--cam-suz);backdrop-filter:var(--cam-suz)}
+.app.malzeme-cam .kbu .kb-pop.cam,.app.malzeme-cam .ctx{border:0;background:var(--cam);box-shadow:var(--cam-ic),var(--cam-dis)}
+.app.malzeme-cam .kbu .kb-kayit.cam{background:var(--bg)}
+.app.malzeme-duz .kbu .kb-pop.cam{background:var(--bg)}
+/* camın üstündeki kutular da saydamdır */
+.kbu .kb-panel{--card:color-mix(in srgb,var(--c1) 8%,transparent)}
+.kb-secisler{background:color-mix(in srgb,var(--c1) 8%,transparent)}
+/* Mac'te menü açılınca siteler gizlenir, yerlerinde görüntüleri durur: cam onları bulandırır. Yalnız delikten görünen Mac uygulaması bulanmaz, menü onun üstünde dolu kalır */
+.masaustu .app.malzeme-cam:has(.mac-yuva[data-delik]) :is(.kbu .kb-pop.cam,.ctx){background:color-mix(in srgb,var(--bg) 88%,transparent)}
+@media (prefers-reduced-transparency:reduce){.app.malzeme-cam .kbu .cam,.app.malzeme-cam .kbu .kb-pop.cam,.app.malzeme-cam .ctx{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* MENÜNÜN ÇERÇEVESİ (iOS): kenar payı 16, köşe satırınkiyle (22) eş merkezli */
+.kbu .kb-sabit{padding:16px;border-radius:38px}
+.kb-panel :is(.kb-kolonlar,.kb-bulunan){margin-right:-12px}
+.kb-sabit .kb-kt>.kb-asat>.pr,.kb-kt>.pi{font-size:13px;line-height:17px}
+.app .ctx{min-width:250px;padding:10px;border-radius:30px}
+.app .ctx .pr{min-height:40px;gap:14px;padding:0 12px;border-radius:20px;font-size:17px}
+.app .ctx .pr>:is(svg,img){width:20px;height:20px}
+.app .ctx .psep{margin:6px 12px}
+/* TEK EN, 270: iOS'un küçük menüsü (238) ile penceresinin (300) ortası. Standart menünün içi 238 kalır; Küçük çubuğun ortası da bu endedir, menü onun devamı gibi açılır */
+.app.menu-dar .kbu .kb-sabit.kb-panel{width:270px;height:calc(min(400px,calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px));left:calc(var(--sol) + var(--en)/2);margin-left:-135px}
+.app.menu-kucuk .kbu .kb-sabit.kb-panel{width:360px;height:calc(min(509px,calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px));left:calc(var(--sol) + var(--en)/2);margin-left:-180px}
+@media (min-width:761px){
+  .app.cubuk-kucuk .kbu{grid-template-columns:minmax(0,1fr) 270px minmax(0,1fr)}
+  /* dar adada düğmelerin yeri yalnız fare gelince ayrılır; iki yan eşit olduğundan ad ortada kalır, kaymaz */
+  .app.cubuk-kucuk .kb-parca:not(:hover,:focus-within) .kb-ad{margin:0}
+}
+.sb-sat.adla input{flex:1;min-width:0;height:36px;padding:0 12px;border:0;outline:0;border-radius:18px;background:var(--hov);font:inherit;color:var(--ink)}
+/* Kartlı stilde kutular ayırır, çizgi gerekmez */
+.kb-cizgi:has(+.kb-acalt .z-grup)::before{display:none}
+/* çubuğun sağındaki kısayollar: sığarsa adıyla. Yakınlığın yüzdesi ikon değil yazıdır */
+:is(.kb-yigin,.kb-orta) .kb-d.kb-adli{display:flex;align-items:center;gap:8px;width:auto;padding:0 calc((var(--cb-h,44px) - var(--cb-ik))/2);font-size:15px;font-weight:500;white-space:nowrap}
+.kb-d.kb-sayi{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* DAR EKRANDA YAPRAK (iOS): menü alttan gelir, ekranın enindedir, arkası hafif kararır; tutamacından aşağı çekilince kapanır (yaprak.ts) */
+.kb-yaprak-tut{display:none}
+@media (max-width:760px){
+  .app.kabuk .kbu .kb-orta .kb-sabit.kb-panel,.app.kabuk .kbu>.kb-sabit.kb-panel{left:8px!important;right:8px!important;width:auto!important;max-width:none;margin-left:0;height:calc(min(calc(72vh/var(--yk,1)),calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px));max-height:none;padding-top:4px;border-radius:34px;--satir-en-az:44px;animation:kbYaprak .32s cubic-bezier(.2,.9,.25,1)}
+  .kb-yaprak-tut{display:grid;place-items:center;flex:none;align-self:stretch;height:20px;touch-action:none;cursor:grab}
+  .kb-yaprak-tut::after{content:"";width:36px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--c1) 28%,transparent)}
+  .app .kbu:has(.kb-panel)::before{content:"";position:fixed;inset:0;z-index:-1;background:rgb(0 0 0/.22);animation:kbKarar .24s ease-out;pointer-events:none}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.app.kabuk .kbu .kb-sabit.kb-panel,.app .kbu:has(.kb-panel)::before{animation:none}}
+
+/* İKON NESNENİNDİR: pencere, site, proje ve sohbetin ikonu vardır; işlevler ve ayarlar düz yazıdır, ad soldan başlar (iOS). Aramada hepsi karışık olduğundan ikonlar durur. Ayarı: İşlev ikonları */
+.app:not(.islev-ikon) .kb-panel :is(.kb-islev .kb-g-l,.kb-islev .kb-altina,.kb-ays,.kb-sec):not(.kb-bulunan *) .kb-ik,.app:not(.islev-ikon) .kb-panel .kb-sec>svg:first-child{display:none}
+@media (max-width:760px){.kb-sabit .kb-g:not(.kb-kt)>.kb-asat>.pr,.kb-sabit .pr{min-height:44px}}
+/* koyu camın arkası açık olabilir: yazı düz zemindekinden bir ton açıktır, seçili olan yine en açığıdır */
+:is(:root[data-mod="dark"] .app.malzeme-cam :is(.kbu:not([data-mod]) .cam,.ctx:not([data-mod])),.app.malzeme-cam :is(.kbu[data-mod="dark"] .cam,.ctx[data-mod="dark"])){--yz-bas:color-mix(in srgb,var(--c1) 84%,var(--c2));--yz-duz:color-mix(in srgb,var(--c1) 72%,var(--c2))}
+/* açık camın arkası koyu olabilir: aynı pay */
+:is(:root[data-mod="light"] .app.malzeme-cam :is(.kbu:not([data-mod]) .cam,.ctx:not([data-mod])),.app.malzeme-cam :is(.kbu[data-mod="light"] .cam,.ctx[data-mod="light"])){--yz-bas:color-mix(in srgb,var(--c1) 80%,var(--c2));--yz-duz:color-mix(in srgb,var(--c1) 66%,var(--c2))}
+/* dar menüde adrese yer: üst satırın düğmeleri 36 */
+.app.menu-dar .kb-yaz>.kb-d:not(:first-child){width:36px}
+/* dar satırda ad okunur kalır: değer ya bütün yazılır ya hiç */
+.kb-sabit .kb-g-l>.kb-asat>.pr>.n,.kb-sabit :is(.kb-ays,.kb-acalt,.kb-altina) .kb-asat>.pr>.n{flex:0 1 auto}
+.kb-sabit .kb-asat>.pr>.s:not(:has(*)){display:flex;flex:1 99999 0;flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:none;height:22px;line-height:22px;overflow:hidden}
+.kb-sabit .kb-kt>.kb-asat>.pr>.s:not(:has(*)){display:block;flex:none;height:auto;line-height:15px}
+.kb-sabit .kb-asat>.pr>.s:not(:has(*))::before{content:'';height:22px}
+.kb-sabit .kb-kt>.kb-asat>.pr>.s:not(:has(*))::before{content:none}
+.kb-sabit .kb-asat>.pr>:is(.n,.kb-tuslar)+:is(.sw,.kb-ok,svg){margin-left:auto}
+.kb-renkad{white-space:nowrap}
+/* HİZALAMA: satırda ikonla ad, Dolu'da kutunun içindeki ikon yaslanır (gorunumler.ts icHiza) */
+.kb-sabit .kb-g:not(.kb-kt):is(.hz-orta,.hz-sag)>.kb-asat>.pr{justify-content:center}
+.kb-sabit .kb-g:not(.kb-kt).hz-sag>.kb-asat>.pr{justify-content:flex-end}
+.kb-sabit .kb-g:not(.kb-kt):is(.hz-orta,.hz-sag)>.kb-asat>.pr>:is(.n,.s,.s:not(:has(*))){flex:0 1 auto;margin-left:0}
+.kb-sabit .kb-g:not(.kb-kt):is(.hz-orta,.hz-sag)>.kb-asat>.pr>:is(.sw,.kb-ok,svg):last-child{margin-left:0}
+.kb-g.kb-esit.hz-sol>.kb-asat>.pr>.kb-ik,.kb-g.kb-esit.hz-sol>.pi>.tl{justify-items:start;padding-left:12px;box-sizing:border-box}
+.kb-g.kb-esit.hz-sag>.kb-asat>.pr>.kb-ik,.kb-g.kb-esit.hz-sag>.pi>.tl{justify-items:end;padding-right:12px;box-sizing:border-box}
+/* KENARINDAN BÜYÜYEN MENÜ (panelboy.ts): yanlar iki yana birden, üst yukarı. Dar ekranda yoktur */
+.kb-kenar{display:none}
+@media (min-width:761px){
+  .app .kbu .kb-sabit.kb-panel.olculu.olculu{width:min(var(--p-en),calc(calc(100vw/var(--yk,1)) - 32px));height:calc(min(var(--p-boy),calc(calc(100vh/var(--yk,1)) - 110px)) + var(--mn-alt,0px));max-width:none;max-height:none;left:calc(var(--sol) + var(--en)/2);margin-left:calc(min(var(--p-en),calc(100vw/var(--yk,1)) - 32px)/-2)}
+  .kb-panel.cekiliyor{animation:none!important;user-select:none}
+  .kb-kenar{display:block;position:absolute;z-index:3;touch-action:none}
+  .kb-kenar:is(.sol,.sag){top:38px;bottom:38px;width:7px;cursor:ew-resize}
+  .kb-kenar.sol{left:0}
+  .kb-kenar.sag{right:0}
+  .kb-kenar.ust{left:38px;right:38px;top:0;height:7px;cursor:ns-resize}
+  .kb-kenar:is(.sol,.sag).ust{top:0;bottom:auto;width:26px;height:26px;z-index:2}
+  .kb-kenar.sol.ust{right:auto;cursor:nwse-resize}
+  .kb-kenar.sag.ust{left:auto;cursor:nesw-resize}
+  .kb-kenar::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:var(--c1);opacity:0;transition:opacity .15s}
+  .kb-kenar:is(.sol,.sag)::after{width:3px;height:36px}
+  .kb-kenar.ust::after{width:36px;height:3px}
+  .kb-kenar.sol.ust::after,.kb-kenar.sag.ust::after{display:none}
+  .kb-kenar:hover::after,.cekiliyor .kb-kenar:active::after{opacity:.45}
+}
+/* satırın sağında aç/kapat: satırın kendisi altını açar */
+.kb-swd{flex:none;display:grid;align-items:center;justify-items:end;align-self:stretch;width:46px;padding:0 6px 0 0;border:0;background:none;cursor:pointer}
+
+/* ARAYÜZÜN YAKINLIĞI tarayıcıda (yerli.ts arayuzYakin): sitelerin kendi yakınlığı ayrıdır, arayüzle büyümezler */
+iframe.bf[sandbox]{zoom:calc(1/var(--yk,1))}
+
+/* ÜST SATIR (cubukboy.ts): öndeki pencerenin işlevleri pencerelerin üstünde kendi satırındadır; pencereler onun altından başlar, hiçbir şeyin üstünü örtmez. Boş yerinden pencere yine tutulup taşınır */
+.app.kabuk.alt.ust-satir{--tut:calc(var(--cb-h,44px) + 8px)}
+.app.kabuk.alt .kbu.kb-ust{position:fixed;top:4px;right:calc(var(--g) - 6px);left:auto;z-index:50;display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:calc(100% - 2*var(--g));padding:0;pointer-events:none}
+.kb-ust>*{pointer-events:auto}
+.kb-ust .kb-yigin{height:var(--cb-h,44px);padding:0;border-radius:calc(var(--cb-h,44px)/2)}
+.app .kbu.kb-ust:is(.k-yok,.k-tek) .kb-yigin.cam{overflow:visible;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.kb-ust.k-tek .kb-yigin{gap:6px}
+.kb-ust.k-tek .kb-d:not(.kb-fareyle){background:var(--cam);box-shadow:var(--cam-ic,none),0 0 0 .5px var(--cam-kenar)}
+.kbu.kb-ust.k-tek .kb-d:hover:not(:disabled){background:color-mix(in srgb,var(--c1) 12%,var(--cam))}
+@media (max-width:600px){.app.kabuk.alt.ust-satir .strip{padding-top:var(--tut)!important}}
+@media (max-width:760px){.app.kabuk.alt .kbu.kb-ust{right:4px;max-width:calc(100% - 8px)}}
+
+/* MENÜ ÇUBUĞUN KENDİSİDİR (morf.ts): ortadaki çubuk yukarı büyüyüp menü olur, satırı menünün en altında yerinde kalır. Yanındaki düğmeler çekilir: önde tek iş vardır */
+.app.kabuk.alt{--mn-alt:calc(var(--cb-h,44px) + 4px)}
+.app.kabuk.alt .kbu .kb-orta{position:relative;z-index:61}
+.app.kabuk.alt .kbu:has(.kb-panel:not(.gidiyor,[data-cubuk])) .kb-orta.cam{border-color:transparent;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel{padding-bottom:calc(var(--mn-alt) + 6px);animation:kbMorf .36s cubic-bezier(.22,.9,.24,1)}
+.app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel>*{animation:kbMorfIc .3s ease-out}
+.app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel.gidiyor{pointer-events:none;animation:kbMorfGit .22s cubic-bezier(.4,0,.3,1) forwards}
+.app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel.gidiyor>*{animation:kbMorfSol .14s ease-in forwards}
+/* önce boy ve en, gölge en sonda açılır: büyürken kenarlarda gölgeden kutu görünmez */
+@keyframes kbMorf{0%{clip-path:inset(var(--my,80%) var(--mx,0px) 0 round 24px)}78%{clip-path:inset(0 round 38px);animation-timing-function:linear}100%{clip-path:inset(-60px round 98px)}}
+/* çubuk düzenlenirken menü onun üstüne kalkar: çubuğun tamamı görünür */
+@media (min-width:761px){
+  .app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel{transition:bottom .28s cubic-bezier(.22,.9,.24,1),padding-bottom .28s cubic-bezier(.22,.9,.24,1)}
+  .app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel.cekiliyor{transition:none}
+  .app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel[data-cubuk]{--mn-alt:0px;bottom:calc(var(--py) + var(--cb-h,44px) + 12px);padding-bottom:16px}
+}
+@keyframes kbMorfGit{from{clip-path:inset(0 round 38px)}to{clip-path:inset(var(--my,80%) var(--mx,0px) 0 round 24px)}}
+@keyframes kbMorfIc{from{opacity:0}}
+@keyframes kbMorfSol{to{opacity:0}}
+.app .kbu:has(.kb-panel.gidiyor)::before{animation:kbMorfSol .22s ease-out forwards!important}
+.app.alt .kbu>.kb-yan{transition:opacity .2s,transform .28s cubic-bezier(.22,.9,.24,1),visibility 0s}
+.app.alt .kbu:not(.ceker):has(>.kb-panel:not(.gidiyor,[data-cubuk]))>.kb-yan{opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .14s,transform .28s cubic-bezier(.22,.9,.24,1),visibility 0s .14s}
+.app.alt .kbu:not(.ceker):has(>.kb-panel:not(.gidiyor,[data-cubuk]))>.kb-yan.sag{transform:translateX(-18px)}
+/* çekilenlerin camı da söner: Safari'nin motorunda saydam kutunun içindeki bulanıklık yerinde kalabiliyor */
+.app.kabuk.alt .kbu:not(.ceker):has(>.kb-panel:not(.gidiyor,[data-cubuk]))>.kb-yan .cam.cam,.app.kabuk.alt:has(.kb-panel:not(.gidiyor,[data-cubuk])) .kbu.kb-iki:not(.ceker) .cam.cam{background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){.app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel,.app.kabuk.alt .kbu>.kb-sabit.kb-panel.kb-panel>*{animation:none}.app.alt .kbu>.kb-yan{transition:none!important}}
+/* üst satır menünün işlevlerini gösterirken kararan zeminin üstündedir */
+.app.kabuk.alt .kbu.kb-ust.menude{z-index:70}
+.kb-ust .kb-yigin:empty{display:none}
+
+/* TELEFONDA KAYDIRINCA (kucul.ts): çubuk ada iner, üst satır çekilir, pencere yerlerini alır */
+@media (max-width:600px){
+  .app.kabuk.alt .kbu .kb-orta{width:100%;margin:0 auto;transition:width .28s cubic-bezier(.22,.9,.24,1),height .28s cubic-bezier(.22,.9,.24,1)}
+  .app.kabuk.alt .kbu:not(.kb-ust){transition:padding .28s cubic-bezier(.22,.9,.24,1)}
+  .kb-ust{transition:opacity .2s,transform .28s cubic-bezier(.22,.9,.24,1)}
+  .app.kabuk.alt .strip{transition:padding .28s cubic-bezier(.22,.9,.24,1)}
+  :root[data-kucuk] .app.kabuk.alt{--tut:8px!important}
+  :root[data-kucuk] .app.kabuk.alt .kbu:not(.kb-ust){padding-bottom:6px}
+  :root[data-kucuk] .app.kabuk.alt .kbu .kb-orta{width:176px;height:32px;border-radius:16px;overflow:hidden}
+  :root[data-kucuk] .kbu .kb-orta>.kb-son{display:none}
+  :root[data-kucuk] .kbu .kb-orta :is(.kb-parca,.kb-ad){height:28px}
+  :root[data-kucuk] .kbu .kb-orta .kb-ad{font-size:13px;line-height:18px}
+  :root[data-kucuk] .kbu .kb-orta .kb-ait{display:none}
+  :root[data-kucuk] .kb-ust{opacity:0;transform:translateY(-12px);pointer-events:none}
+  :root[data-kucuk] .kb-ust>*{pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.kbu .kb-orta,.kb-ust,.app.kabuk.alt .strip{transition:none!important}}
+
+/* ÜST SATIRDA YAZILI SEKMELER (ayar, hazırda kapalı): solda pencerelerin ya da alanların adları, sağda işlevler */
+.app.kabuk.alt .kbu.kb-ust.sekmeli{left:var(--g);max-width:none}
+.kb-ust-sol{display:flex;flex:1 1 0;min-width:0;margin-right:auto;height:var(--cb-h,44px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.kb-ust-sol::-webkit-scrollbar{display:none}
+.kb-ust-sol{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+.kb-ust-sol button{flex:none;max-width:180px;padding:0 12px;border-radius:calc(var(--cb-h,44px)/2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:500;line-height:22px;color:var(--yz-duz)}
+.kb-ust-sol button[aria-current]{color:var(--ink)}
+.kb-ust-sol button:hover{color:var(--ink);background:var(--hov)}
+/* Mac'in pencere düğmeleri sol üsttedir */
+.app.kabuk.alt .kbu.kb-ust.sekmeli.masa{left:92px}
+@media (max-width:760px){.app.kabuk.alt .kbu.kb-ust.sekmeli{left:8px}}
+
+/* İKİNCİ SATIR ÇUBUĞUN ÜSTÜNDE (hazır): işlevler çubukla aynı boyda ve aynı camda, ondan 8 yukarıda ortalı durur. Pencereler ikisinin üstünde biter */
+.app.kabuk.alt.iki-satir{--iki:calc(var(--cb-h,44px) + 12px)}
+.app.kabuk.alt .kbu.kb-ust.kb-iki,.app.kabuk.alt .kbu.kb-ust.kb-iki.sekmeli{top:auto;bottom:calc(var(--g) + var(--iki));left:var(--g);right:var(--g);max-width:none;justify-content:center;transition:opacity .16s,transform .28s cubic-bezier(.22,.9,.24,1),visibility 0s}
+.kb-iki.k-grup .kb-yigin{height:calc(var(--cb-h,44px) + 4px);padding:2px;border-radius:calc(var(--cb-h,44px)/2 + 2px)}
+.kb-iki .kb-ust-sol{flex:0 1 auto;margin:0;height:calc(var(--cb-h,44px) + 4px);padding:2px;-webkit-mask-image:none;mask-image:none}
+.app.kabuk.alt.iki-satir:not(.serit) .kbu:not(.kb-ust){padding-top:var(--iki)}
+/* menü çubuktan büyürken ikinci satır onun yerine çekilir; çubuk düzenlenirken menü ikisinin de üstüne kalkar */
+.app.kabuk.alt:has(.kb-panel:not(.gidiyor,[data-cubuk])) .kbu.kb-iki:not(.ceker){opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .12s,transform .28s cubic-bezier(.22,.9,.24,1),visibility 0s .12s}
+@media (min-width:761px){.app.kabuk.alt.iki-satir .kbu>.kb-sabit.kb-panel.kb-panel[data-cubuk]{bottom:calc(var(--py) + var(--cb-h,44px) + 12px + var(--iki))}}
+@media (max-width:760px){.app.kabuk.alt .kbu.kb-ust.kb-iki,.app.kabuk.alt .kbu.kb-ust.kb-iki.sekmeli{left:8px;right:8px}}
+@media (max-width:600px){
+  .app.kabuk.alt.iki-satir .kbu:not(.kb-ust){padding-top:var(--iki)}
+  :root[data-kucuk] .app.kabuk.alt.iki-satir .kbu:not(.kb-ust){padding-top:0}
+  :root[data-kucuk] .kb-ust.kb-iki{transform:translateY(16px)}
+}
+@media (prefers-reduced-motion:reduce){.app.kabuk.alt .kbu.kb-ust.kb-iki{transition:none}}
+
+/* İKİNCİ SATIRIN ÜÇ YERİ: solda pencerenin düğmeleri, ortada öndekinin işlevleri, sağda kullanıcının koydukları. Orta hep ortadadır */
+.kb-iki-yan{display:contents}
+.app.kabuk.alt .kbu.kb-ust.kb-iki{display:grid;grid-template-columns:1fr auto 1fr}
+.kb-iki>*{grid-row:1}
+.kb-iki>.kb-yigin{grid-column:2}
+.kb-iki>.kb-iki-yan{grid-column:1;display:flex;gap:8px;min-width:0;justify-content:flex-end;pointer-events:none}
+.kb-iki>.kb-iki-yan.sag{grid-column:3;justify-content:flex-start}
+.kb-iki-yan>*{pointer-events:auto}
+@media (max-width:760px){.app.kabuk.alt .kbu.kb-ust.kb-iki{display:flex}.kb-iki>.kb-iki-yan{flex:0 1 auto}.kb-iki>.kb-iki-yan:empty{display:none}}
+/* basınca çok az içeri iner */
+.kbu .kb-d>*{transition:transform .12s}
+.kbu .kb-d:active:not(:disabled)>*{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.kbu .kb-d>*{transition:none;transform:none!important}}
+
+/* MENÜNÜN ALT SATIRI: nerede açılacağı, iki eşit parça. Üst satırla aynı iç boşluktadır; çubuğun kendisi ölçülür (Kabuk.tsx), o yüzden içindeki taşınır */
+.kb-yersec{display:flex;flex:1;min-width:0;margin:0 14px;border-radius:22px;background:color-mix(in srgb,var(--c1) 7%,transparent);animation:kbMorfIc .3s ease-out}
+.kb-yersec button{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:44px;border-radius:22px;font-size:15px;font-weight:500;white-space:nowrap;color:var(--yz-duz)}
+.kb-yersec button:hover{color:var(--ink)}
+.kb-yersec button[aria-checked=true]{color:var(--ink);background:var(--hov)}
+@media (min-width:761px){
+  .app.kabuk.alt{--mn-alt:calc(var(--cb-h,44px) + 18px)}
+  .app.kabuk.alt .kb-yersec{transform:translateY(-14px)}
+}
+/* ikinci satırda pencerenin düğmeleriyle uygulamanın işlevleri arasında */
+.kb-dik{flex:none;width:1px;height:20px;margin:0 6px;background:var(--line)}
+/* pencere satırı Hızlı erişim'in üstündeyken */
+.kb-birakilir{border-radius:22px;background:var(--hov)}
+/* Medya kısmında çalanın düğmeleri: eşit, satırla aynı hizada */
+.kb-calar{display:flex;gap:4px;padding:4px 0 8px}
+.kb-calar button{flex:1 1 0;display:flex;align-items:center;justify-content:center;height:44px;border-radius:22px;color:var(--ink);background:color-mix(in srgb,var(--c1) 7%,transparent)}
+.kb-calar button:hover{background:var(--hov)}
+.kb-calar button:disabled{opacity:.35}
+/* Sunum: uygulama ekranın ortasındaki çerçevede. Tutma yerleri kenarın dışındadır, ekranı doldurunca içine girer */
+.app.sunum{display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;overflow:hidden}
+.sunum-kap{position:relative;flex:none}
+.sunum-kap>iframe{display:block;border:0;transform-origin:0 0;border-radius:16px;box-shadow:0 0 0 .5px color-mix(in srgb,var(--c1) 18%,transparent),0 24px 80px rgba(0,0,0,.28)}
+.sunum.dolu .sunum-kap>iframe{border-radius:0;box-shadow:none}
+.sunum.cekiliyor iframe{pointer-events:none}
+.sunum-tut{position:absolute;touch-action:none;--k:-20px}
+.sunum.dolu .sunum-tut{--k:0px}
+.sunum-tut.yan{top:20px;bottom:20px;width:20px;cursor:ew-resize}
+.sunum-tut.dik{left:20px;right:20px;height:20px;cursor:ns-resize}
+.sunum-tut.kose{width:28px;height:28px;cursor:nwse-resize}
+.sunum-tut.kose:is([data-x="1"][data-y="-1"],[data-x="-1"][data-y="1"]){cursor:nesw-resize}
+.sunum-tut[data-x="-1"]{left:var(--k)}.sunum-tut[data-x="1"]{right:var(--k)}
+.sunum-tut[data-y="-1"]{top:var(--k)}.sunum-tut[data-y="1"]{bottom:var(--k)}
+.sunum.dolu .sunum-tut:is(.yan,.dik){width:6px;height:auto}
+.sunum.dolu .sunum-tut.dik{width:auto;height:6px}
+.sunum.dolu .sunum-tut.kose{width:12px;height:12px}
+/* tutulacak yer yalnız fare yaklaşınca belirir: kayıtta görünmez */
+.sunum-tut:not(.kose)::before{content:"";position:absolute;inset:0;margin:auto;border-radius:3px;background:var(--c1);opacity:0;transition:opacity .15s}
+.sunum-tut.yan::before{width:5px;height:56px}
+.sunum-tut.dik::before{width:56px;height:5px}
+.sunum-tut:hover::before,.sunum.cekiliyor .sunum-tut:not(.kose)::before{opacity:.45}
+/* medya çalınca yanında açılan düğmeler yumuşakça gelir */
+.kb-medya .kb-d:not(:first-child){animation:kbMedya .22s ease-out}
+@keyframes kbMedya{from{opacity:0;transform:translateX(-8px)}}
+/* Medya'nın sesi: hoparlör · sürgü · sayı */
+.kb-ses{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 6px}
+.kb-ses>.s{width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.kb-ses>input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;margin:0;background:none;cursor:pointer}
+.kb-ses>input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--dolu),color-mix(in srgb,var(--c1) 16%,transparent) var(--dolu))}
+.kb-ses>input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0/.14),0 2px 6px rgb(0 0 0/.22)}
+.kb-ses>input::-moz-range-track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--c1) 16%,transparent)}
+.kb-ses>input::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+.kb-ses>input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.22)}
+.kb-ses>input:focus-visible{outline:0}
+.kb-ses>input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 30%,transparent)}
+/* Hızlı erişim: penceresi açık olanın ikonunun altında nokta (Dock gibi) */
+.kb-panel .kb-asat.acikta>.pr>.kb-ik{position:relative}
+.kb-panel .pi.acikta>.tl,.kb-panel .kb-asat.acikta>.pr>.kb-ik{overflow:visible}
+.kb-panel .pi.acikta>.tl::after,.kb-panel .kb-asat.acikta>.pr>.kb-ik::after{content:'';position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+/* kutucukta nokta kutunun içinde durur: iki kutunun arasında kalırsa hangisinin olduğu anlaşılmaz */
+.kb-panel .pi.acikta>.tl::after{bottom:2px}
+
+/* TELEFONDA TEK SATIR: iki uçta birer düğme. Solda pencerenin işlevleri, sağda kısayollar; basınca çubuğun üstünde yana kayan satırda açılır */
+@media (max-width:760px){
+  .app.kabuk.alt.iki-satir{--iki:0px}
+  .app.kabuk.alt .kbu:not(.kb-ust):has(>.kb-cekmece){grid-template-columns:auto minmax(0,1fr) auto}
+  .app.kabuk.alt .kbu.kb-ust.kb-iki.kb-cekme{display:flex;bottom:calc(var(--g) + var(--cb-h,44px) + 12px);gap:8px;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0;animation:kbCekme .22s cubic-bezier(.22,.9,.24,1)}
+  .kb-cekme::-webkit-scrollbar{display:none}
+  .app.kabuk.alt .kbu.kb-ust.kb-iki.kb-cekme>.kb-yigin{flex:none;max-width:none}
+  .kb-cekme[data-yan=sol]>:first-child{margin-right:auto}
+  .kb-cekme[data-yan=sag]>:first-child{margin-left:auto}
+  .kb-cekmece .kb-d[aria-expanded=true]{color:var(--ink);background:var(--hov)}
+}
+@keyframes kbCekme{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:600px){:root[data-kucuk] .app.kabuk.alt .kbu:not(.kb-ust):has(>.kb-cekmece){grid-template-columns:minmax(0,1fr)}:root[data-kucuk] .kb-cekmece{display:none}}
+@media (prefers-reduced-motion:reduce){.app .kb-cekme{animation:none!important}}
+
+/* WINDOWS: kenarlıksız pencere. Düğmeler sağ üstte (klasik) ve sağ altta (Mac'teki sol altın karşılığı); ikisi de fare gelince belirir */
+html.windows .app.alt{--tut:28px}
+.win-ust{position:fixed;top:0;right:0;z-index:80;display:flex;opacity:0;transition:opacity .15s}
+.win-ust:is(:hover,:focus-within){opacity:1}
+.win-ust button,.kb-isik.win button{display:grid;place-items:center;width:46px;height:28px;color:var(--ink)}
+.win-ust button:hover,.kb-isik.win button:hover{background:var(--hov)}
+.win-ust .kapat:hover,.kb-isik.win .kapat:hover{background:#c42b1c;color:#fff}
+.kb-isik.win{left:auto;right:var(--g);padding:2px}
+.kb-isik.win button{width:44px;height:44px;border-radius:22px}
+.kb-isik.win button::before{display:none}

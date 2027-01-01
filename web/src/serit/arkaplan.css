@@ -1,0 +1,68 @@
+/* ÇİZİLMİŞ ARKA PLANLAR: ışık değil, resim ya da desen; durağandır. Her birinin açığı ve koyusu vardır, sayfanın rengine göre değişir (sepya açığı kullanır).
+   Resimler arka/ içindedir. --ark: çizim, --ark-z: altındaki renk */
+.app.arka-daglar,.kb-renk .r-daglar,.arka-o.arka-daglar .arka-ornek{--ark:url(./arka/daglar-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-daglar,:root[data-mod="dark"] .arka-o.arka-daglar .arka-ornek,.kb-renk .r-daglar.m-dark{--ark:url(./arka/daglar-k.svg) center bottom/cover}
+.app.arka-sehir,.kb-renk .r-sehir,.arka-o.arka-sehir .arka-ornek{--ark:url(./arka/sehir-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-sehir,:root[data-mod="dark"] .arka-o.arka-sehir .arka-ornek,.kb-renk .r-sehir.m-dark{--ark:url(./arka/sehir-k.svg) center bottom/cover}
+.app.arka-dalgalar,.kb-renk .r-dalgalar,.arka-o.arka-dalgalar .arka-ornek{--ark:url(./arka/dalgalar-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-dalgalar,:root[data-mod="dark"] .arka-o.arka-dalgalar .arka-ornek,.kb-renk .r-dalgalar.m-dark{--ark:url(./arka/dalgalar-k.svg) center bottom/cover}
+.app.arka-col,.kb-renk .r-col,.arka-o.arka-col .arka-ornek{--ark:url(./arka/col-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-col,:root[data-mod="dark"] .arka-o.arka-col .arka-ornek,.kb-renk .r-col.m-dark{--ark:url(./arka/col-k.svg) center bottom/cover}
+.app.arka-harita,.kb-renk .r-harita,.arka-o.arka-harita .arka-ornek{--ark:url(./arka/harita-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-harita,:root[data-mod="dark"] .arka-o.arka-harita .arka-ornek,.kb-renk .r-harita.m-dark{--ark:url(./arka/harita-k.svg) center bottom/cover}
+.app.arka-geometri,.kb-renk .r-geometri,.arka-o.arka-geometri .arka-ornek{--ark:url(./arka/geometri-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-geometri,:root[data-mod="dark"] .arka-o.arka-geometri .arka-ornek,.kb-renk .r-geometri.m-dark{--ark:url(./arka/geometri-k.svg) center bottom/cover}
+.app.arka-yayla,.kb-renk .r-yayla,.arka-o.arka-yayla .arka-ornek{--ark:url(./arka/yayla-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-yayla,:root[data-mod="dark"] .arka-o.arka-yayla .arka-ornek,.kb-renk .r-yayla.m-dark{--ark:url(./arka/yayla-k.svg) center bottom/cover}
+.app.arka-yaylayolu,.kb-renk .r-yaylayolu,.arka-o.arka-yaylayolu .arka-ornek{--ark:url(./arka/yaylayolu-a.svg) center bottom/cover}
+:root[data-mod="dark"] .app.arka-yaylayolu,:root[data-mod="dark"] .arka-o.arka-yaylayolu .arka-ornek,.kb-renk .r-yaylayolu.m-dark{--ark:url(./arka/yaylayolu-k.svg) center bottom/cover}
+.app.arka-noktali,.kb-renk .r-noktali,.arka-o.arka-noktali .arka-ornek{--ark-z:#f4f4f1;--ark:radial-gradient(circle,rgba(40,40,60,.26) 1.5px,transparent 2px) center/26px 26px}
+:root[data-mod="dark"] .app.arka-noktali,:root[data-mod="dark"] .arka-o.arka-noktali .arka-ornek,.kb-renk .r-noktali.m-dark{--ark-z:#121316;--ark:radial-gradient(circle,rgba(255,255,255,.22) 1.5px,transparent 2px) center/26px 26px}
+.app.arka-kareli,.kb-renk .r-kareli,.arka-o.arka-kareli .arka-ornek{--ark-z:#fbfaf5;--ark:linear-gradient(rgba(58,110,165,.26) 1px,transparent 1px) center/120px 120px,linear-gradient(90deg,rgba(58,110,165,.26) 1px,transparent 1px) center/120px 120px,linear-gradient(rgba(58,110,165,.12) 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,rgba(58,110,165,.12) 1px,transparent 1px) center/24px 24px}
+:root[data-mod="dark"] .app.arka-kareli,:root[data-mod="dark"] .arka-o.arka-kareli .arka-ornek,.kb-renk .r-kareli.m-dark{--ark-z:#0f1826;--ark:linear-gradient(rgba(140,190,255,.22) 1px,transparent 1px) center/120px 120px,linear-gradient(90deg,rgba(140,190,255,.22) 1px,transparent 1px) center/120px 120px,linear-gradient(rgba(140,190,255,.09) 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,rgba(140,190,255,.09) 1px,transparent 1px) center/24px 24px}
+.app.arka-canli,.kb-renk .r-canli,.arka-o.arka-canli .arka-ornek{--ark-z:#ffd9e6;--ark:radial-gradient(70% 80% at 8% 12%,#ff9a6b,transparent 72%),radial-gradient(60% 80% at 92% 8%,#ffd166,transparent 70%),radial-gradient(80% 80% at 88% 96%,#7cc4ff,transparent 72%),radial-gradient(70% 70% at 12% 98%,#c79bff,transparent 72%)}
+:root[data-mod="dark"] .app.arka-canli,:root[data-mod="dark"] .arka-o.arka-canli .arka-ornek,.kb-renk .r-canli.m-dark{--ark-z:#2a1140;--ark:radial-gradient(70% 80% at 8% 12%,#ff5d3a,transparent 72%),radial-gradient(60% 80% at 92% 8%,#c2187a,transparent 70%),radial-gradient(80% 80% at 88% 96%,#1f5bff,transparent 72%),radial-gradient(70% 70% at 12% 98%,#6a1fd0,transparent 72%)}
+.app:is(.arka-daglar,.arka-sehir,.arka-dalgalar,.arka-col,.arka-harita,.arka-geometri,.arka-noktali,.arka-kareli,.arka-canli,.arka-yayla,.arka-yaylayolu)>.zemin{background:var(--ark),var(--ark-z,var(--bg))}
+.app:is(.arka-daglar,.arka-sehir,.arka-dalgalar,.arka-col,.arka-harita,.arka-geometri,.arka-noktali,.arka-kareli,.arka-canli,.arka-yayla,.arka-yaylayolu)>.zemin::before{display:none}
+.arka-o:is(.arka-daglar,.arka-sehir,.arka-dalgalar,.arka-col,.arka-harita,.arka-geometri,.arka-noktali,.arka-kareli,.arka-canli,.arka-yayla,.arka-yaylayolu) .arka-ornek{background:var(--ark),var(--ark-z,var(--bg))}
+.kb-renk :is(.r-daglar,.r-sehir,.r-dalgalar,.r-col,.r-harita,.r-geometri,.r-noktali,.r-kareli,.r-canli,.r-yayla,.r-yaylayolu){background:var(--ark),var(--ark-z,var(--bg))}
+.kb-renk :is(.r-noktali,.r-kareli){background-size:6px 6px}
+
+/* FOTOĞRAF GİBİ OLANLAR: akışkan renkler, gökyüzü, deniz. Üretilmiş resimlerdir (araclar/duvar-kagidi.mjs); açıkta ve koyuda aynıdır */
+.app.arka-lav,.kb-renk .r-lav,.arka-o.arka-lav{--ark:url(./arka/lav.webp) center/cover}
+.app.arka-ipekmor,.kb-renk .r-ipekmor,.arka-o.arka-ipekmor{--ark:url(./arka/ipekmor.webp) center/cover}
+.app.arka-zumrut,.kb-renk .r-zumrut,.arka-o.arka-zumrut{--ark:url(./arka/zumrut.webp) center/cover}
+.app.arka-okyanus,.kb-renk .r-okyanus,.arka-o.arka-okyanus{--ark:url(./arka/okyanus.webp) center/cover}
+.app.arka-murekkep,.kb-renk .r-murekkep,.arka-o.arka-murekkep{--ark:url(./arka/murekkep.webp) center/cover}
+.app.arka-mercan,.kb-renk .r-mercan,.arka-o.arka-mercan{--ark:url(./arka/mercan.webp) center/cover}
+.app.arka-tropik,.kb-renk .r-tropik,.arka-o.arka-tropik{--ark:url(./arka/tropik.webp) center/cover}
+.app.arka-galaksi,.kb-renk .r-galaksi,.arka-o.arka-galaksi{--ark:url(./arka/galaksi.webp) center/cover}
+.app.arka-mehtap,.kb-renk .r-mehtap,.arka-o.arka-mehtap{--ark:url(./arka/mehtap.webp) center/cover}
+.app.arka-neon,.kb-renk .r-neon,.arka-o.arka-neon{--ark:url(./arka/neon.webp) center/cover}
+.app:is(.arka-lav,.arka-ipekmor,.arka-zumrut,.arka-okyanus,.arka-murekkep,.arka-mercan,.arka-tropik,.arka-galaksi,.arka-mehtap,.arka-neon)>.zemin{background:var(--ark)}
+.app:is(.arka-lav,.arka-ipekmor,.arka-zumrut,.arka-okyanus,.arka-murekkep,.arka-mercan,.arka-tropik,.arka-galaksi,.arka-mehtap,.arka-neon)>.zemin::before{display:none}
+.arka-o:is(.arka-lav,.arka-ipekmor,.arka-zumrut,.arka-okyanus,.arka-murekkep,.arka-mercan,.arka-tropik,.arka-galaksi,.arka-mehtap,.arka-neon) .arka-ornek{background:var(--ark)}
+.kb-renk :is(.r-lav,.r-ipekmor,.r-zumrut,.r-okyanus,.r-murekkep,.r-mercan,.r-tropik,.r-galaksi,.r-mehtap,.r-neon){background:var(--ark)}
+.app:is(.arka-lav,.arka-ipekmor,.arka-zumrut,.arka-okyanus,.arka-murekkep,.arka-mercan,.arka-tropik,.arka-galaksi,.arka-mehtap,.arka-neon) :is(.mac-yuva,.mac-yuva b){color:#f5f5f7}
+
+/* ARKA PLANLAR KISMI: kutucuk resmin kendisidir, adı altında. Seçilinin çevresinde halka */
+.kb-secenek.ap{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px 10px;padding:4px 4px 12px}
+.ap .kb-renk{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:auto;height:auto;border-radius:16px;color:var(--yz-bas);font-size:13px;font-weight:500;line-height:17px}
+.ap .kb-renk i{width:100%;height:auto;aspect-ratio:3/2;border-radius:14px}
+.ap .kb-renk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.ap .kb-renk:is(.on,:hover){color:var(--ink)}
+.ap .kb-renk.on{box-shadow:none}
+.ap .kb-renk.on i{outline:2px solid var(--ink);outline-offset:2px}
+html .kb-panel.klavye .ap .kb-renk[data-oda]{background:none}
+html .kb-panel.klavye .ap .kb-renk[data-oda]:not(.on) i{outline:2px solid var(--mut);outline-offset:2px}
+.ap-kap{position:relative;min-width:0}
+.ap-kap>.kb-renk{width:100%}
+.ap .ekle i{display:grid;place-items:center;background:color-mix(in srgb,var(--c1) 8%,transparent);box-shadow:none}
+.ap-kap>.kb-d{position:absolute;top:0;right:0;width:36px;height:36px;border-radius:18px;color:#fff;opacity:0;filter:drop-shadow(0 1px 2px rgb(0 0 0/.6))}
+.ap-kap:is(:hover,:focus-within)>.kb-d{opacity:1}
+@media (hover:none){.ap-kap>.kb-d{opacity:1}}
+.ap-renkler{display:flex;gap:8px;padding:4px 12px 8px}
+.ap-renkler input{-webkit-appearance:none;appearance:none;flex:1 1 0;min-width:0;height:44px;padding:0;border:0;border-radius:22px;overflow:hidden;background:none;cursor:pointer}
+.ap-renkler input::-webkit-color-swatch-wrapper{padding:0}
+.ap-renkler input::-webkit-color-swatch{border:0;border-radius:22px;box-shadow:inset 0 0 0 1px var(--line)}
+.ap-renkler input::-moz-color-swatch{border:0;border-radius:22px}

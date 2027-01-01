@@ -1,0 +1,36 @@
+/* Deneme çubuğu alt kenarda; içerik mevcut Şerit düzeninde kalır. */
+.app:has(> .sd-kabuk) { grid-template-rows: minmax(0, 1fr) auto; }
+.sd-kabuk { order: 2; position: relative; z-index: 50; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.sd-cubuk { display:flex; align-items:center; gap:4px; width:min(100%, 660px); margin:auto; padding:4px; border:1px solid var(--line); border-radius:28px; background:var(--bg); box-shadow:0 4px 18px #0002; }
+.sd-dugme, .sd-ad, .sd-satir, .sd-panel-alt, .sd-eski { color:var(--ink); cursor:pointer; }
+.sd-dugme { flex:0 0 44px; width:44px; height:44px; border-radius:22px; display:grid; place-items:center; }
+.sd-dugme:disabled { opacity:.32; cursor:default; }
+.sd-dugme:not(:disabled):hover, .sd-ad:hover, .sd-satir:hover, .sd-panel-alt:hover, .sd-eski:hover, .sd-dugme.secili, .sd-satir.secili { background:var(--hov, var(--card)); }
+.sd-gecis { display:flex; flex:none; }
+.sd-ad { flex:1; min-width:0; height:44px; display:flex; align-items:center; gap:8px; border-radius:22px; padding:0 12px; text-align:left; background:var(--card); }
+.sd-ad span, .sd-satir span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sd-eski { padding:0 10px; height:44px; font-size:12px; white-space:nowrap; color:var(--mut); }
+.sd-cekmece.pop { position:fixed; inset:0 0 68px auto; width:min(380px, 100vw); min-width:0; max-height:none; padding:16px; border:1px solid var(--line); border-radius:16px 0 0 16px; gap:12px; overflow:auto; background:var(--bg); z-index:70; }
+.sd-baslik { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:20px; }
+.sd-girdi { width:100%; min-height:46px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:0 12px; font:inherit; }
+.sd-icerik, .sd-sonuclar { display:flex; flex-direction:column; gap:12px; }
+.sd-widget { padding:10px; border:1px solid var(--line); border-radius:14px; }
+.sd-widget h3 { margin:2px 4px 8px; font-size:14px; color:var(--mut); font-weight:600; }
+.sd-satir, .sd-panel-alt { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:8px; border-radius:10px; text-align:left; }
+.sd-satir svg, .sd-panel-alt svg { flex:none; }
+.sd-satir span { flex:1; min-width:0; }
+.sd-satir small { display:block; color:var(--mut); font-size:12px; }
+.sd-bilgi { color:var(--mut); font-size:13px; margin:4px; }
+.sd-panel-alt { margin-top:auto; border-top:1px solid var(--line); }
+.sd-sec, .sd-sira { display:flex; align-items:center; gap:8px; }
+.sd-sec { min-height:44px; }
+.sd-kartlar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.sd-kart { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:12px; min-height:96px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+.sd-kart:hover { background:var(--hov); }
+.sd-gor { display:flex; gap:4px; }
+@media (max-width:600px) {
+  .sd-cekmece.pop { inset:0 0 66px auto; width:100%; border-radius:0; }
+  .sd-eski { font-size:11px; padding:0 4px; }
+  .sd-cubuk { gap:0; }
+  .sd-ad { padding:0 8px; }
+}

@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+.DS_Store
+web/src/core/zation_core.wasm
+gonderilecek/
+AMAC.md
+PLAN.md
+.claude/

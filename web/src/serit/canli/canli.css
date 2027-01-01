@@ -1,0 +1,12 @@
+/* Canlı arka planlar (Canli.tsx): zeminin rengi çizim gelene kadar ve Mac'te delik örtüsünde kullanılır */
+.app.arka-orgu>.zemin{background:#1c0d12}
+.app.arka-dokuma>.zemin{background:#1d0f08}
+.app.arka-akinti>.zemin{background:#050b18}
+.app.arka-telkari>.zemin{background:#0a0a14}
+.app.arka-kizil>.zemin{background:#14070a}
+.app.arka-kazak>.zemin{background:#0b1526}
+.app.arka-kilim>.zemin{background:#1c0907}
+.app.arka-halka>.zemin{background:#f4efe6}
+.app:is(.arka-orgu,.arka-dokuma,.arka-akinti,.arka-telkari,.arka-kizil,.arka-kazak,.arka-kilim,.arka-halka)>.zemin::before{display:none}
+.app:is(.arka-orgu,.arka-dokuma,.arka-akinti,.arka-telkari,.arka-kizil,.arka-kazak,.arka-kilim) :is(.mac-yuva,.mac-yuva b){color:#f5f5f7}
+.zemin>.canli{position:absolute;inset:0;width:100%;height:100%;display:block}

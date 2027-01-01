@@ -1,0 +1,32 @@
+ZATION - NASIL AÇILIR
+
+Hangisi sana lazım?
+- Windows'ta denemek için: Zation-Windows.zip
+- Mac'te denemek için: Zation-Mac.zip (Apple çipli Mac: M1 ve sonrası)
+- Kodla uğraşmak için: Zation-kaynak-kod.zip
+
+Bu bir deneme sürümü, mağazadan gelmiyor. Bu yüzden iki sistem de ilk açılışta uyarır.
+
+WINDOWS
+1. Zip'e sağ tıkla, "Tümünü ayıkla" de. Zip'in içinden açma.
+2. Zation.exe'ye çift tıkla. Yanındaki WebView2Loader.dll aynı klasörde kalsın.
+3. "Windows kişisel bilgisayarınızı korudu" çıkarsa: Ek bilgi > Yine de çalıştır.
+4. Hiç açılmazsa Microsoft'un "WebView2 Runtime" programını kur. Windows 11'de zaten vardır.
+Pencere düğmeleri (küçült, büyüt, kapat) fareyi sağ üste ya da sağ alta götürünce belirir.
+Windows sürümü yenidir: Bilgisayardaki uygulamaları içeri alma, parmak iziyle kilit ve bir sitenin içindeyken klavye kısayolları yalnız Mac'te çalışır.
+
+MAC
+1. Zip'i aç, Zation'ı Uygulamalar klasörüne sürükle.
+2. Çift tıkla. "Açılamadı" derse: Sistem Ayarları > Gizlilik ve Güvenlik, en altta "Yine de Aç".
+
+KAYNAK KODU
+Gerekenler: Node 22 ya da yenisi, Rust (rustup.rs).
+  rustup target add wasm32-unknown-unknown
+  cd web
+  npm install
+  npm run dev          (tarayıcıda açılır: http://localhost:5173)
+Masaüstü uygulaması için: cargo install tauri-cli, sonra cargo tauri dev
+Mac ve Windows aynı koddan derlenir. Hepsini birden paketlemek: web/gonder.sh
+
+İLK ADIM
+Ortadaki ada bas (ya da Cmd+K / Ctrl+K), ne istiyorsan yaz.
