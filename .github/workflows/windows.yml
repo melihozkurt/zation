@@ -1,0 +1,55 @@
+# Windows paketi Windows'ta derlenir ve açılıp denenir (ekran görüntüsü ve hata çıktısı "deneme" ekinde).
+# Yalnız dene: gh workflow run windows.yml -f surum=v0.1.2
+# Dene ve sürüme kur dosyasını ekle: ... -f ekle=true
+name: Windows paketi
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: Sürüm etiketi
+        required: true
+      ekle:
+        description: Derlenen paketleri sürüme ekle
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SURUM: ${{ inputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Yayındaki paketi aç
+        shell: pwsh
+        run: |
+          gh release download $env:SURUM -p Zation-Windows.zip
+          Expand-Archive Zation-Windows.zip yayin
+          ./.github/dene.ps1 (Resolve-Path yayin/Zation-Windows/Zation.exe) yayindaki
+      - name: Derle
+        shell: bash
+        working-directory: web
+        run: |
+          npm config set script-shell "C:\\Program Files\\Git\\bin\\bash.exe"
+          rustup update stable && rustup default stable && rustup target add wasm32-unknown-unknown
+          npm ci
+          npx -y @tauri-apps/cli@2.13.1 build
+      - name: Derleneni aç
+        shell: pwsh
+        run: ./.github/dene.ps1 (Resolve-Path web/src-tauri/target/release/zation.exe) yeni
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deneme
+          path: deneme
+      - name: Sürüme ekle
+        if: inputs.ekle
+        shell: bash
+        run: |
+          cp web/src-tauri/target/release/bundle/nsis/*-setup.exe Zation-Windows-Kur.exe
+          gh release upload "$SURUM" Zation-Windows-Kur.exe --clobber
