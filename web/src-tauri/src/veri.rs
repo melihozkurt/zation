@@ -96,6 +96,13 @@ pub fn veri_sil(app: AppHandle, cerez: bool, onbellek: bool, profil: Option<Stri
 /// Profilin site deposunu diskten kaldırır. O profille açık pencere kalmamış olmalı.
 #[tauri::command]
 pub async fn profil_sil(app: AppHandle, profil: String) -> Result<(), String> {
+    // Linux'ta Tauri'nin bu çağrısı yok: profilin ayrı görünümü de yoktur
+    #[cfg(target_os = "linux")]
+    {
+        let _ = (app, profil);
+        Ok(())
+    }
+    #[cfg(not(target_os = "linux"))]
     app.remove_profile(profil_no(&profil)?).await.map_err(|e| e.to_string())
 }
 
